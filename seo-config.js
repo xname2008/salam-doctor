@@ -252,6 +252,7 @@ module.exports = {
   <li>ارزیابی علت ریزش پیش از شروع دوره‌های تقویتی.</li>
   <li>انتظارات واقع‌بینانه درباره زمان مشاهده نتیجه.</li>
 </ul>
+<p>پیش از رزرو نوبت، <a href="/articles/best-mesotherapy-clinic-shiraz">چک‌لیست انتخاب مرکز مزوتراپی و PRP در شیراز، اصالت کوکتل و سوالات مشاوره</a> را بخوانید.</p>
 <p><a href="/articles/mesotherapy-vs-prp-hair-loss">مقایسه کاربرد مزوتراپی و PRP در تقویت مو</a> را بخوانید. مرتبط: <a href="/shiraz/hair-transplant">کاشت مو در شیراز</a>.</p>
 </section>
 `.trim(),

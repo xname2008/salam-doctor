@@ -5,6 +5,16 @@
 (function (root) {
   root.ARTICLES_CATALOG = [
   {
+    "slug": "best-mesotherapy-clinic-shiraz",
+    "title": "انتخاب بهترین مرکز مزوتراپی و PRP در شیراز: معیارها، اصالت کوکتل و سوالات مشاوره",
+    "summary": "پیش از انجام مزوتراپی یا PRP مو و پوست در شیراز چه چیزهایی را بررسی کنیم؟ استعلام پزشک، اصالت کوکتل و کیت استاندارد، نشانه‌های هشدار و سوالات مشاوره.",
+    "category": "مزوتراپی و PRP",
+    "cover_image": "assets/images/articles/best-mesotherapy-clinic-shiraz.webp",
+    "url": "/articles/best-mesotherapy-clinic-shiraz",
+    "datePublished": "2026-12-04",
+    "jalaliLabel": "۱۳ آذر ۱۴۰۵"
+  },
+  {
     "slug": "best-botox-clinic-shiraz",
     "title": "انتخاب بهترین دکتر و مرکز تزریق بوتاکس و ژل در شیراز: اصالت برند، استعلام پزشک و سوالات مشاوره",
     "summary": "پیش از تزریق بوتاکس یا فیلر در شیراز چه مواردی را بررسی کنیم؟ راهنمای استعلام نظام پزشکی، بررسی اصالت ویال و لیبل وزارت بهداشت، نشانه‌های هشدار و سوالات مشاوره.",
