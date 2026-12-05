@@ -14,7 +14,9 @@
       class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
       onerror="this.onerror=null;this.src='<%= defaultImg %>'"
     >
-    <% if (premium) { %>
+    <% if (c.listingType === 'free') { %>
+      <span class="absolute top-3 left-3 z-10 text-[10px] md:text-xs font-extrabold text-slate-700 bg-slate-100/95 border border-slate-300 rounded-full px-2.5 py-0.5 shadow-sm">اطلاعات عمومی</span>
+    <% } else if (premium) { %>
       <span class="absolute top-3 left-3 z-10 text-[10px] md:text-xs font-extrabold text-amber-800 bg-amber-100/95 border border-amber-300 rounded-full px-2.5 py-0.5 shadow-sm">مرکز ویژه</span>
     <% } %>
   </div>

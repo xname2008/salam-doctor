@@ -221,6 +221,8 @@ async function collectUrls() {
 
   // Always ensure flagship clinic is present.
   add(canonicalUrl('/doctor/nahal-clinic'), '2026-09-03', '0.6', 'weekly');
+  // Public free listing (not an ACTIVE contract, so Prisma may omit it).
+  add(canonicalUrl('/doctor/pishbahar-hair-transplant'), '2026-12-05', '0.6', 'weekly');
 
   if (prisma) {
     try {

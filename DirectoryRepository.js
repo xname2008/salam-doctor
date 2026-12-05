@@ -22,6 +22,7 @@ const { resolveHubServiceSlug } = require('./serviceSlugMap');
 const { HUB_SLUGS, PARENT_SLUGS } = require('./hub-slugs');
 const { hubLabelFa, isParentHubSlug } = require('./hub-labels');
 const { sanitizeHubPageData, sanitizeHubClinicList, resolveClinicCardImages } = require('./hubClinicSanitize');
+const { resolveListingType } = require('./realClinics');
 
 class DirectoryRepository {
   /**
@@ -348,8 +349,13 @@ class DirectoryRepository {
 
     const mapped = clinics.map((c) => this._shapeClinic(c));
 
-    // Defensive, stable re-sort: guarantees premium-first regardless of driver.
-    mapped.sort((a, b) => Number(b.isActive) - Number(a.isActive));
+    // Partner (contracted) clinics stay above publicly sourced free listings.
+    mapped.sort((a, b) => {
+      const af = resolveListingType(a) === 'free' ? 1 : 0;
+      const bf = resolveListingType(b) === 'free' ? 1 : 0;
+      if (af !== bf) return af - bf;
+      return Number(b.isActive) - Number(a.isActive);
+    });
 
     const primary = sanitizeHubClinicList(mapped);
 
@@ -393,18 +399,25 @@ class DirectoryRepository {
     });
 
     const mapped = clinics.map((c) => this._shapeClinic(c));
-    mapped.sort((a, b) => Number(b.isActive) - Number(a.isActive));
+    mapped.sort((a, b) => {
+      const af = resolveListingType(a) === 'free' ? 1 : 0;
+      const bf = resolveListingType(b) === 'free' ? 1 : 0;
+      if (af !== bf) return af - bf;
+      return Number(b.isActive) - Number(a.isActive);
+    });
     return mapped.slice(0, 4);
   }
 
   _shapeClinic(c) {
-    const isActive = c.contractStatus === 'ACTIVE';
+    const listingType = listingTypeForCatalogId(c.id);
+    const isPartner = listingType !== 'free';
+    const isActive = isPartner && c.contractStatus === 'ACTIVE';
     const devices = (c.devices || []).map((cd) => ({
       brandName: cd.device.brandName,
       deviceType: cd.device.deviceType,
       isAuthentic: Boolean(cd.isAuthenticBadge),
     }));
-    const rating = pseudoRating(c.id); // TODO: replace with real reviews table
+    const rating = isPartner ? pseudoRating(c.id) : { value: null, count: 0 };
     const media = resolveClinicCardImages({
       id: c.id,
       image: c.image || null,
@@ -419,6 +432,7 @@ class DirectoryRepository {
       address: c.fullAddress,
       biography: c.biography || '',
       isActive,
+      listingType,
       contractStatus: c.contractStatus,
       hasDedicatedWebsite: Boolean(c.hasDedicatedWebsite),
       dedicatedDomain: c.dedicatedDomain || null,
@@ -508,6 +522,24 @@ class DirectoryRepository {
 // Public hub ratings: only Nahal (114) keeps its established ★4.8 (206).
 // Other clinics show no stars until a real reviews table exists.
 // --------------------------------------------------------------------------
+let catalogListingTypes = null;
+function listingTypeForCatalogId(id) {
+  if (!catalogListingTypes) {
+    catalogListingTypes = new Map();
+    try {
+      const { loadClinicsData } = require('./catalogClinicSync');
+      for (const row of loadClinicsData()) {
+        if (row && row.id != null) {
+          catalogListingTypes.set(Number(row.id), resolveListingType(row));
+        }
+      }
+    } catch (_err) {
+      catalogListingTypes = new Map();
+    }
+  }
+  return catalogListingTypes.get(Number(id)) || 'partner';
+}
+
 function pseudoRating(seed) {
   const n = Number(seed) || 0;
   if (n === 114) return { value: 4.8, count: 206 };

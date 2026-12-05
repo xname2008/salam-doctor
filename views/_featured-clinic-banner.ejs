@@ -33,7 +33,11 @@
           <%= initial %>
         </div>
         <div class="min-w-0">
+          <% if (c.listingType === 'free') { %>
+          <p class="mb-1 text-[11px] font-extrabold tracking-wide text-slate-600">اطلاعات عمومی</p>
+          <% } else { %>
           <p class="mb-1 text-[11px] font-extrabold tracking-wide text-emerald-700">مرکز منتخب و تاییدشده در شیراز</p>
+          <% } %>
           <h3 id="featured-center-title" class="text-xl md:text-2xl font-extrabold leading-snug text-slate-900">
             <a href="<%= ctaHref %>" class="hover:text-sky-600 transition-colors"><%= c.name %></a>
           </h3>
@@ -41,7 +45,9 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <% if (c.isActive) { %>
+        <% if (c.listingType === 'free') { %>
+          <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">اطلاعات عمومی</span>
+        <% } else if (c.isActive) { %>
           <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>
             تاییدشده سلام دکتر
@@ -86,6 +92,15 @@
             </div>
           </div>
         <% } %>
+        <% if (c.openingHoursDisplay) { %>
+        <div class="flex gap-2 rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2.5">
+          <svg class="mt-0.5 shrink-0 text-sky-500" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <div>
+            <dt class="text-[11px] font-bold text-slate-400">ساعات کاری</dt>
+            <dd class="leading-relaxed text-slate-700"><%= c.openingHoursDisplay %></dd>
+          </div>
+        </div>
+        <% } else if (c.listingType !== 'free') { %>
         <div class="flex gap-2 rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2.5">
           <svg class="mt-0.5 shrink-0 text-sky-500" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <div>
@@ -93,6 +108,7 @@
             <dd class="leading-relaxed text-slate-700">شنبه تا پنجشنبه · ۹ تا ۲۱</dd>
           </div>
         </div>
+        <% } %>
       </dl>
 
       <div class="mt-auto flex flex-col gap-2 sm:flex-row sm:items-center">

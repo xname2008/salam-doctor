@@ -20,7 +20,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <!-- DYNAMIC_PROFILE_HERO_PRELOAD -->
   <link rel="stylesheet" href="assets/css/shared.css?v=20260903b">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css?v=1">
-  <link rel="stylesheet" href="assets/js/clinic-galleries.css?v=20260723f">
+  <link rel="stylesheet" href="assets/js/clinic-galleries.css?v=20261113">
   <script src="assets/vendor/leaflet/leaflet.js?v=1" defer></script>
   <style>
     /* Shared base/topbar/buttons/footer/chat/nav styles live in assets/css/shared.css */
@@ -231,9 +231,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       background:#e8f4fd;color:var(--blue);border:1px solid #b8d9ef;
       border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:700
     }
+    .profile-listing-pill{
+      display:inline-flex;align-items:center;align-self:flex-start;
+      background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;
+      border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:700
+    }
     .profile-meta{display:flex;flex-direction:column;gap:12px;padding-top:4px}
-  #clinic-address,
-    #clinic-phone{
+    #clinic-address,
+    #clinic-phone,
+    #clinic-hours{
       display:flex;align-items:flex-start;gap:10px;
       font-size:1rem;line-height:1.8;color:var(--muted)
     }
@@ -876,12 +882,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </nav>
 
-  <script src="/assets/js/clinic-slugs.js?v=20260903s"></script>
+  <script src="/assets/js/clinic-slugs.js?v=20261205a"></script>
   <script src="/assets/js/clinic-profile-url.js?v=20260903t"></script>
-  <script src="data.min.js?v=20260805b" defer></script>
+  <script src="data.min.js?v=20261205c" defer></script>
   <script defer src="assets/js/socket.io.min.js"></script>
   <script src="assets/js/shared.js?v=20260903s" defer></script>
-  <script src="assets/js/clinic-galleries.js?v=20260723f" defer></script>
+  <script src="assets/js/clinic-galleries.js?v=20261113" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
     (function () {
@@ -951,17 +957,44 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         );
       }
 
+      function isFreeListing(clinic) {
+        return String((clinic && (clinic.listingType || clinic.listing_type)) || '').toLowerCase() === 'free';
+      }
+
+      function isPishbahar(clinic) {
+        var id = Number(clinic && clinic.id);
+        var slug = String((clinic && clinic.slug) || '').trim();
+        return id === 130 || slug === 'pishbahar-hair-transplant';
+      }
+
+      var FREE_LISTING_DISCLOSURE = 'اطلاعات این مرکز از منابع عمومی جمع‌آوری شده است. سلام دکتر بازدید حضوری یا قرارداد همکاری با این مرکز ندارد و درج آن به‌معنای تایید یا توصیه پزشکی نیست.';
+
+      function applyListingChrome(clinic) {
+        if (!isFreeListing(clinic) && !isPishbahar(clinic)) return;
+        var badge = document.querySelector('.profile-verified-badge, .profile-listing-pill');
+        if (badge) {
+          badge.className = 'profile-listing-pill';
+          badge.textContent = 'اطلاعات عمومی';
+        }
+        var disclosure = document.querySelector('.profile-listing-disclosure');
+        if (disclosure) disclosure.textContent = FREE_LISTING_DISCLOSURE;
+      }
+
       function clinicProfileTitle(clinic) {
         var id = Number(clinic && clinic.id);
         var slug = String((clinic && clinic.slug) || '').trim();
         if (id === 114 || slug === 'nahal-clinic') {
           return 'کلینیک نهال شیراز | ستارخان، بین فرعی ۴ و ۶ | آدرس و نوبت';
         }
+        if (isPishbahar(clinic)) {
+          return 'مرکز کاشت مو پیشبهار شیراز | عفیف‌آباد | خدمات و تماس';
+        }
         var displayName = clinicDisplayName(clinic);
         return displayName + ' شیراز | پوست، مو و زیبایی | آدرس و نوبت | سلام دکتر';
       }
 
       function clinicLocalSeoHeadline(clinic) {
+        if (isPishbahar(clinic)) return 'مرکز کاشت مو پیشبهار شیراز';
         return clinicDisplayName(clinic) + ' شیراز | پوست، مو و زیبایی';
       }
 
@@ -970,6 +1003,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         var slug = String((clinic && clinic.slug) || '').trim();
         if (id === 114 || slug === 'nahal-clinic') {
           return 'آدرس کلینیک نهال شیراز: ستارخان، بین فرعی ۴ و ۶. مسیریابی روی نقشه، راه‌های ارتباطی و درخواست نوبت برای پوست، مو، زیبایی و کاشت مو FIT و میکروگرافت.';
+        }
+        if (isPishbahar(clinic)) {
+          return 'آدرس مرکز کاشت مو پیشبهار شیراز: عفیف‌آباد، بین عرفان منش و ستارخان. اطلاعات تماس، ساعات کاری و فهرست خدمات کاشت مو، شقیقه، ابرو، ریش، PRP و مزوتراپی.';
         }
         return null;
       }
@@ -984,6 +1020,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       var localSeoHeadline = clinicLocalSeoHeadline(clinic);
       if (clinicName) clinicName.textContent = localSeoHeadline;
+      applyListingChrome(clinic);
 
       (function updateProfileMeta(headline, clinicDesc) {
         var pageTitle = clinicProfileTitle(clinic);
@@ -1283,6 +1320,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         });
 
         var blocks = root.querySelectorAll('.clinic-intro__block');
+        // Department sections are the numbered ones; unnumbered blocks (pricing, notes) sit between them.
+        var numbered = Array.prototype.filter.call(blocks, function (b) {
+          return !!b.querySelector('.clinic-intro__section-label');
+        });
+        if (numbered.length) blocks = numbered;
         var d = dept || {};
         var c = contact || {};
 
@@ -1418,9 +1460,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         var phoneHref = contact && contact.phone ? toTelHref(contact.phone) : null;
         var whatsappHref = toWhatsAppHref(contact);
         var instagramHref = contact && contact.instagram ? String(contact.instagram).trim() : '';
+        var allowPlatformMessengers = !isFreeListing(clinic);
         var telegramHref =
           (contact && contact.telegram && String(contact.telegram).trim()) ||
-          PLATFORM_MESSENGER_FALLBACKS.telegram;
+          (allowPlatformMessengers ? PLATFORM_MESSENGER_FALLBACKS.telegram : '');
         var rubikaHref =
           contact && (contact.rubika_link || contact.rubikaLink || contact.rubika)
             ? String(contact.rubika_link || contact.rubikaLink || contact.rubika).trim()
@@ -1454,8 +1497,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
         if (!section || !wrap) return;
 
-        var socialRubikaHref = rubikaHref || PLATFORM_MESSENGER_FALLBACKS.rubika;
-        var socialBaleHref = baleHref || PLATFORM_MESSENGER_FALLBACKS.bale;
+        var socialRubikaHref = rubikaHref || (allowPlatformMessengers ? PLATFORM_MESSENGER_FALLBACKS.rubika : '');
+        var socialBaleHref = baleHref || (allowPlatformMessengers ? PLATFORM_MESSENGER_FALLBACKS.bale : '');
 
         var items = [
           { key: 'telegram', label: 'تلگرام', href: telegramHref, external: true },
@@ -1559,6 +1602,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         var lat = coords && coords.latitude != null ? Number(coords.latitude) : NaN;
         var lng = coords && coords.longitude != null ? Number(coords.longitude) : NaN;
         var hasClinicCoords = Number.isFinite(lat) && Number.isFinite(lng);
+        if (!hasClinicCoords && isFreeListing(clinic)) {
+          section.hidden = true;
+          setActionLink(document.getElementById('action-route'), null, true);
+          refreshActionBarVisibility();
+          return;
+        }
         if (!hasClinicCoords) {
           lat = SHIRAZ_CENTER.latitude;
           lng = SHIRAZ_CENTER.longitude;
@@ -1773,7 +1822,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           base &&
           media &&
           ((media.gallery && media.gallery.length) ||
-            (media.beforeAfter && media.beforeAfter.length))
+            (media.beforeAfter && media.beforeAfter.length) ||
+            (media.beforeAfterGroups && media.beforeAfterGroups.length))
         ) {
           galleriesRoot.dataset.assetsBase = base;
           galleriesRoot.dataset.clinicName = clinic.name || '';
@@ -1806,7 +1856,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       applyClinicMedia(clinic, null);
       refreshProfileToc();
       if (clinic.assetsBase) {
-        fetch(String(clinic.assetsBase).replace(/\/$/, '') + '/media.json')
+        fetch(String(clinic.assetsBase).replace(/\/$/, '') + '/media.json?v=20261113')
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (media) {
             if (media) applyClinicMedia(clinic, media);
@@ -2019,6 +2069,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               setDisplayedClinicPhone(data.phone, toTelHref(data.phone));
             }
           }
+          if (data.listingType || data.listing_type) {
+            clinic.listingType = data.listingType || data.listing_type;
+            applyListingChrome(clinic);
+          }
           if (data.latitude != null || data.longitude != null) {
             clinic.latitude = data.latitude;
             clinic.longitude = data.longitude;
@@ -2048,7 +2102,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             if (data && data.latitude != null && data.longitude != null) {
               clinicLat = Number(data.latitude);
               clinicLng = Number(data.longitude);
-            } else {
+            } else if (!isFreeListing(clinic)) {
               var mapElAfterFetch = document.getElementById('map');
               clinicLat = mapElAfterFetch
                 ? parseFloat(mapElAfterFetch.getAttribute('data-lat'))
@@ -2058,6 +2112,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 : NaN;
             }
             if (!Number.isFinite(clinicLat) || !Number.isFinite(clinicLng)) {
+              if (isFreeListing(clinic)) {
+                var freeLoc = document.getElementById('profile-location');
+                if (freeLoc) freeLoc.hidden = true;
+                return resolveAndShowIntro(data);
+              }
               clinicLat = SHIRAZ_CENTER.latitude;
               clinicLng = SHIRAZ_CENTER.longitude;
             }
@@ -2080,6 +2139,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             return resolveAndShowIntro(data);
           })
           .catch(function () {
+            if (isFreeListing(clinic)) {
+              var freeLocErr = document.getElementById('profile-location');
+              if (freeLocErr) freeLocErr.hidden = true;
+            } else {
             var mapEl = document.getElementById('map');
             var clinicLat = mapEl ? parseFloat(mapEl.getAttribute('data-lat')) : NaN;
             var clinicLng = mapEl ? parseFloat(mapEl.getAttribute('data-lng')) : NaN;
@@ -2088,6 +2151,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               clinicLng = SHIRAZ_CENTER.longitude;
             }
             initLeafletMapWithCoords(clinicLat, clinicLng);
+            }
 
             return resolveAndShowIntro(null);
           })

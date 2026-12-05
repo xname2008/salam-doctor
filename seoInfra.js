@@ -8,6 +8,7 @@ const { buildMedicalEntityJsonLd } = require('./jsonLdMedicalEntity');
 const { buildFaqPageJsonLd } = require('./faqPageJsonLd');
 const clinicSlug = require('./clinicSlug');
 const { sanitizeHubClinicList } = require('./hubClinicSanitize');
+const { isFreeListing } = require('./realClinics');
 const {
   breadcrumbListJsonLd,
   breadcrumbNavHtml,
@@ -560,7 +561,7 @@ function medicalClinicSchema(clinic) {
     },
   };
   if (description) schema.description = description;
-  if (clinic.address) schema.address.streetAddress = String(clinic.address);
+  if (clinic.address && !isFreeListing(clinic)) schema.address.streetAddress = String(clinic.address);
   if (phone) schema.telephone = String(phone);
 
   const lat = clinic.latitude != null ? Number(clinic.latitude) : null;
@@ -622,12 +623,17 @@ function directoryClinicMedicalClinicSchema(clinic, cityInfo) {
     url: absoluteUrl(clinic.profileUrl || clinicProfilePath(clinic.id)),
     address: {
       '@type': 'PostalAddress',
-      streetAddress: clinic.address || undefined,
       addressLocality: city.nameFa,
-      addressRegion: city.regionFa,
       addressCountry: city.country || 'IR',
     },
   };
+  if (clinic.streetAddress) {
+    schema.address.streetAddress = String(clinic.streetAddress);
+  } else if (!isFreeListing(clinic) && clinic.address) {
+    schema.address.streetAddress = String(clinic.address);
+    if (city.regionFa) schema.address.addressRegion = city.regionFa;
+  }
+  if (clinic.openingHours) schema.openingHours = String(clinic.openingHours);
   if (clinic.phone) schema.telephone = String(clinic.phone);
   if (clinic.biography) schema.description = String(clinic.biography).slice(0, 500);
   if (Array.isArray(clinic.services) && clinic.services.length) {
@@ -839,8 +845,9 @@ function localHubFaqPage(data, extraFaqs) {
 function buildLocalHubDoctorItemList(data, canonical) {
   const { service, city, clinics, cityInfo } = data;
   const cleaned = sanitizeHubClinicList(clinics || []);
-  const activeClinics = cleaned.filter((c) => c && c.isActive !== false);
-  const listed = activeClinics.length ? activeClinics : cleaned;
+  const listed = cleaned.filter(
+    (c) => c && (c.isActive !== false || isFreeListing(c))
+  );
 
   return {
     '@type': 'ItemList',

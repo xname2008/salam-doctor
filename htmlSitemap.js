@@ -144,6 +144,26 @@ async function loadActiveClinicsFromPrisma() {
         href: `/doctor/${doctorSlug}`,
       });
     }
+    try {
+      const { loadClinicsData } = require('./catalogClinicSync');
+      const { isRealClinic } = require('./realClinics');
+      const seen = new Set(out.map((c) => c.slug));
+      for (const c of loadClinicsData()) {
+        if (!isRealClinic(c)) continue;
+        const doctorSlug = clinicSlug.slugForClinic(c);
+        if (!doctorSlug || seen.has(doctorSlug)) continue;
+        if (!clinicSlug.isCleanCanonicalSlug(doctorSlug)) continue;
+        seen.add(doctorSlug);
+        out.push({
+          id: c.id,
+          name: c.name || `کلینیک ${c.id}`,
+          slug: doctorSlug,
+          href: `/doctor/${doctorSlug}`,
+        });
+      }
+    } catch (_err) {
+      /* catalog supplement is optional */
+    }
     return out;
   } catch (err) {
     console.warn('[html-sitemap] prisma clinics skipped:', (err && err.message) || err);

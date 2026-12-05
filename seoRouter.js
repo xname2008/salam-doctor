@@ -13,6 +13,7 @@ const path = require('path');
 const fs = require('fs');
 const express = require('express');
 const { DirectoryRepository } = require('./DirectoryRepository');
+const { resolveListingType } = require('./realClinics');
 const { buildLocalHubSeo, buildCityHubSeo, hubListedClinicCount, HUB_LIST_MIN_CLINICS } = require('./seoInfra');
 const { HUB_SLUGS } = require('./hub-slugs');
 const { hubLabelFa } = require('./hub-labels');
@@ -282,6 +283,85 @@ function loadClinicsData() {
   return cachedClinicsData;
 }
 
+function shapeCatalogClinicForHub(c) {
+  const listingType = resolveListingType(c);
+  const profileUrl = c.link || c.profileUrl || clinicProfilePath(c);
+  const media = resolveClinicCardImages({
+    id: c.id,
+    image: c.image || null,
+    heroImage: c.heroImage || c.image || null,
+    coverImage: c.coverImage || null,
+  });
+  const services = (Array.isArray(c.services) ? c.services : [])
+    .map((s) => (typeof s === 'string' ? s : (s && (s.label || s.name)) || ''))
+    .filter(Boolean);
+  return {
+    id: Number(c.id),
+    name: c.name || `مرکز ${c.id}`,
+    phone: c.phone || '',
+    address: c.address || c.city || '',
+    streetAddress: c.streetAddress || null,
+    openingHours: c.openingHours || null,
+    openingHoursDisplay: c.openingHoursDisplay || null,
+    biography: c.description || c.bio || '',
+    profileUrl,
+    slug: c.slug || null,
+    isActive: listingType !== 'free',
+    listingType,
+    district: null,
+    devices: [],
+    services,
+    rating: listingType === 'free' ? { value: null, count: 0 } : publicClinicRating(c),
+    heroImage: c.heroImage || media.heroImage,
+    coverImage: c.heroImage || media.coverImage,
+    image: c.heroImage || media.image,
+  };
+}
+
+/**
+ * Attach catalog clinics that declare this hub (free listings are not ACTIVE
+ * contracts, so Prisma does not return them). Partners stay above free listings.
+ */
+function mergeCatalogHubClinics(data, hubSlug) {
+  if (!data || !hubSlug) return data;
+  const key = String(hubSlug).trim().toLowerCase();
+  const clinics = Array.isArray(data.clinics) ? data.clinics.slice() : [];
+  const byId = new Map();
+  for (const clinic of clinics) {
+    if (clinic && clinic.id != null) byId.set(Number(clinic.id), clinic);
+  }
+  for (const raw of loadClinicsData()) {
+    if (!raw || raw.id == null) continue;
+    const id = Number(raw.id);
+    const listingType = resolveListingType(raw);
+    const existing = byId.get(id);
+    if (existing) {
+      existing.listingType = listingType;
+      if (listingType === 'free') {
+        existing.isActive = false;
+        existing.rating = { value: null, count: 0 };
+      }
+      continue;
+    }
+    const hubs = Array.isArray(raw.hubSlugs)
+      ? raw.hubSlugs.map((s) => String(s).trim().toLowerCase())
+      : [];
+    if (!hubs.includes(key)) continue;
+    const shaped = shapeCatalogClinicForHub(raw);
+    if (!isHubListableClinic(shaped)) continue;
+    clinics.push(shaped);
+    byId.set(id, shaped);
+  }
+  clinics.sort((a, b) => {
+    const af = resolveListingType(a) === 'free' ? 1 : 0;
+    const bf = resolveListingType(b) === 'free' ? 1 : 0;
+    if (af !== bf) return af - bf;
+    return Number(b && b.isActive) - Number(a && a.isActive);
+  });
+  data.clinics = clinics;
+  return data;
+}
+
 function isConfiguredHubSlug(slug) {
   const key = String(slug || '').trim().toLowerCase();
   return HUB_SLUGS.includes(key) || Boolean(SEO_OVERRIDES[key]) || Boolean(SERVICE_LANDINGS[key]);
@@ -299,6 +379,7 @@ function shapeRelatedClinicForHub(c) {
     district: null,
     devices: [],
     rating: publicClinicRating(c),
+    listingType: resolveListingType(c),
     heroImage: media.heroImage,
     coverImage: media.coverImage,
     image: media.image,
@@ -509,6 +590,7 @@ function createSeoApp(options = {}) {
     }
     if (!data) return res.status(404).send('دسته‌بندی یافت نشد');
 
+    mergeCatalogHubClinics(data, slug);
     // Drop Sample Clinic / dead /doctor/{id} fixtures before counts, SEO, and render.
     sanitizeHubPageData(data);
 
@@ -656,6 +738,7 @@ function createSeoApp(options = {}) {
 
     if (!data) return res.status(404).json({ error: 'not_found' });
 
+    mergeCatalogHubClinics(data, resolvedSlug);
     sanitizeHubPageData(data);
 
     const activeCount = countActiveClinics(data);

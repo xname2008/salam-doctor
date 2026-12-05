@@ -3,15 +3,50 @@
 /**
  * Real vs fixture clinic policy for public /doctor and /profile routes.
  *
- * Live data source (2026-10-15): only clinic id 114 (Nahal) has a real
- * contracted profile. Ids 101–113 and 115–129 are retired fixtures.
+ * Allowlisted public profiles:
+ *   114 Nahal — partner (contracted, verified badge, ratings, paid-listing disclosure)
+ *   130 Pishbahar — free (publicly sourced; no verified badge, no ratings)
+ * Ids 101–113 and 115–129 are retired fixtures.
  */
 
 const PLACEHOLDER_NAME_RE =
   /Sample\s*Clinic|Test\s*Clinic|Dummy|کلینیک\s*نمونه|Shiraz\s*Sample/i;
 
-/** Explicit allowlist — expand when another clinic is contracted + seeded. */
-const REAL_CLINIC_IDS = new Set([114]);
+/** Explicit allowlist — partner and free public profiles. */
+const REAL_CLINIC_IDS = new Set([114, 130]);
+
+const FREE_LISTING_PILL = 'اطلاعات عمومی';
+const FREE_LISTING_DISCLOSURE =
+  'اطلاعات این مرکز از منابع عمومی جمع‌آوری شده است. سلام دکتر بازدید حضوری یا قرارداد همکاری با این مرکز ندارد و درج آن به‌معنای تایید یا توصیه پزشکی نیست.';
+const PARTNER_LISTING_DISCLOSURE =
+  'تیم سلام دکتر مراکز را حضوری بازدید می‌کند و قرارداد می‌بندد. مراکز برای فهرست‌شدن در سایت هزینه می‌پردازند و ترتیب نمایش به‌معنای توصیه یا تایید پزشکی نیست.';
+
+const PISHBAHAR_ID = 130;
+const PISHBAHAR_SLUG = 'pishbahar-hair-transplant';
+const PISHBAHAR_NAME = 'مرکز کاشت مو پیشبهار شیراز';
+const PISHBAHAR_TITLE =
+  'مرکز کاشت مو پیشبهار شیراز | عفیف‌آباد | خدمات و تماس';
+const PISHBAHAR_DESCRIPTION =
+  'آدرس مرکز کاشت مو پیشبهار شیراز: عفیف‌آباد، بین عرفان منش و ستارخان. اطلاعات تماس، ساعات کاری و فهرست خدمات کاشت مو، شقیقه، ابرو، ریش، PRP و مزوتراپی.';
+const PISHBAHAR_ADDRESS =
+  'شیراز، عفیف‌آباد، خیابان عفیف‌آباد، بین عرفان منش و بلوار ستارخان';
+const PISHBAHAR_STREET = 'عفیف‌آباد، بین عرفان منش و بلوار ستارخان';
+const PISHBAHAR_HOURS = 'شنبه تا جمعه، ۸:۰۰ تا ۲۲:۳۰';
+const PISHBAHAR_OPENING_HOURS = 'Mo-Su 08:00-22:30';
+const PISHBAHAR_BIO =
+  'مرکز کاشت مو پیشبهار به مدیریت ندا پیشبهار (دارای مدرک پیراپزشکی از دانشگاه علوم پزشکی شیراز) در شهر شیراز خدمات کاشت مو، شقیقه، ابرو، ریش و درمان‌های تقویتی شامل هیر فیلر، پی‌آر‌پی (PRP) و انواع مزوتراپی را ارائه می‌دهد.';
+const PISHBAHAR_FAQS = [
+  {
+    question: 'در مرکز کاشت مو پیشبهار شیراز چه خدماتی ارائه می‌شود؟',
+    answer:
+      'بر اساس اطلاعات منتشرشده این مرکز، خدمات شامل کاشت مو، کاشت شقیقه، کاشت ابرو، کاشت ریش، تزریق هیر فیلر، پی‌آر‌پی (PRP) و انواع مزوتراپی است.',
+  },
+  {
+    question: 'هزینه خدمات در مرکز کاشت مو پیشبهار شیراز چقدر است؟',
+    answer:
+      'هزینه خدمات به نوع خدمت، روش انجام کار، تعداد گرافت یا جلسات لازم و ارزیابی اولیه بستگی دارد. قیمت دقیق را مرکز پس از بررسی، به‌صورت کتبی اعلام می‌کند.',
+  },
+];
 
 /** Retired fixture catalog ids (101–129 except the real allowlisted id). */
 const RETIRED_FIXTURE_IDS = new Set();
@@ -74,15 +109,61 @@ function isPublicDoctorId(id) {
   return n != null && isRealClinic(n);
 }
 
+/**
+ * partner = contracted listing (default, including Nahal).
+ * free = publicly sourced listing with no verification claim.
+ */
+function resolveListingType(clinic) {
+  const raw = String(
+    (clinic && (clinic.listingType || clinic.listing_type)) || ''
+  )
+    .trim()
+    .toLowerCase();
+  if (raw === 'free') return 'free';
+  return 'partner';
+}
+
+function isFreeListing(clinic) {
+  return resolveListingType(clinic) === 'free';
+}
+
+function isPishbaharClinic(clinicOrId) {
+  if (clinicOrId && typeof clinicOrId === 'object') {
+    const id = toPositiveInt(
+      clinicOrId.id != null ? clinicOrId.id : clinicOrId.clinic_id
+    );
+    const slug = String(clinicOrId.slug || '').trim().toLowerCase();
+    return id === PISHBAHAR_ID || slug === PISHBAHAR_SLUG;
+  }
+  return toPositiveInt(clinicOrId) === PISHBAHAR_ID;
+}
+
 module.exports = {
   REAL_CLINIC_IDS,
   RETIRED_FIXTURE_IDS,
   RETIRED_FIXTURE_SLUG_PREFIX,
   PLACEHOLDER_NAME_RE,
+  FREE_LISTING_PILL,
+  FREE_LISTING_DISCLOSURE,
+  PARTNER_LISTING_DISCLOSURE,
+  PISHBAHAR_ID,
+  PISHBAHAR_SLUG,
+  PISHBAHAR_NAME,
+  PISHBAHAR_TITLE,
+  PISHBAHAR_DESCRIPTION,
+  PISHBAHAR_ADDRESS,
+  PISHBAHAR_STREET,
+  PISHBAHAR_HOURS,
+  PISHBAHAR_OPENING_HOURS,
+  PISHBAHAR_BIO,
+  PISHBAHAR_FAQS,
   toPositiveInt,
   clinicDisplayName,
   isRetiredFixtureId,
   isSampleClinicSlug,
   isRealClinic,
   isPublicDoctorId,
+  resolveListingType,
+  isFreeListing,
+  isPishbaharClinic,
 };

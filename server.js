@@ -43,6 +43,20 @@ const {
   isRetiredFixtureId,
   isSampleClinicSlug,
   isPublicDoctorId,
+  resolveListingType,
+  isFreeListing,
+  isPishbaharClinic,
+  FREE_LISTING_DISCLOSURE,
+  FREE_LISTING_PILL,
+  PISHBAHAR_ID,
+  PISHBAHAR_TITLE,
+  PISHBAHAR_DESCRIPTION,
+  PISHBAHAR_ADDRESS,
+  PISHBAHAR_STREET,
+  PISHBAHAR_HOURS,
+  PISHBAHAR_OPENING_HOURS,
+  PISHBAHAR_BIO,
+  PISHBAHAR_NAME,
 } = require('./realClinics');
 const { GTM_HEAD_HTML, GTM_BODY_HTML } = require('./scripts/gtm-snippets');
 const { formatPersianJalaliDate } = require('./persianDate');
@@ -490,6 +504,13 @@ function openDb() {
       db.exec('ALTER TABLE clinic_profiles ADD COLUMN ' + col + ' TEXT');
     }
   });
+  if (!clinicProfileCols.includes('listing_type')) {
+    db.exec("ALTER TABLE clinic_profiles ADD COLUMN listing_type TEXT DEFAULT 'partner'");
+  }
+  db.prepare(
+    "UPDATE clinic_profiles SET listing_type = 'partner' WHERE listing_type IS NULL OR trim(listing_type) = ''"
+  ).run();
+  ensurePishbaharProfile(db);
 
   if (typeof ensureSiteSettingsTable === 'function') {
     try {
@@ -507,6 +528,46 @@ function openDb() {
   }
 
   return db;
+}
+
+function ensurePishbaharProfile(db) {
+  const existing = db
+    .prepare('SELECT clinic_id FROM clinic_profiles WHERE clinic_id = ?')
+    .get(PISHBAHAR_ID);
+  if (existing) {
+    db.prepare('UPDATE clinic_profiles SET address = ? WHERE clinic_id = ?').run(
+      PISHBAHAR_ADDRESS,
+      PISHBAHAR_ID
+    );
+    return;
+  }
+  let catalog = null;
+  try {
+    const { loadClinicsData } = require('./catalogClinicSync');
+    catalog = loadClinicsData().find((c) => c && Number(c.id) === PISHBAHAR_ID) || null;
+  } catch (_err) {
+    catalog = null;
+  }
+  const contact = {
+    phone: '09033502289',
+    whatsapp: 'https://wa.me/989033502289',
+    instagram: 'https://instagram.com/kashtemoo_pishbahar',
+    ...((catalog && catalog.contact_info) || {}),
+  };
+  const services = (catalog && catalog.services) || [];
+  const intro = `<p>${PISHBAHAR_BIO}</p>`;
+  db.prepare(
+    `INSERT INTO clinic_profiles (
+      clinic_id, intro, contact_info, address, services_json, listing_type, updated_at
+    ) VALUES (?, ?, ?, ?, ?, 'free', ?)`
+  ).run(
+    PISHBAHAR_ID,
+    intro,
+    JSON.stringify(contact),
+    PISHBAHAR_ADDRESS,
+    JSON.stringify(services),
+    new Date().toISOString()
+  );
 }
 
 function setCorsHeaders(res) {
@@ -2233,6 +2294,16 @@ function resolveClinicDisplayContact(clinic, overlay) {
   };
 }
 
+function clinicTelHref(phone) {
+  let dial = String(phone || '').replace(/[^\d+]/g, '');
+  if (!dial) return '';
+  if (!dial.startsWith('+')) {
+    if (dial.startsWith('00')) dial = `+${dial.slice(2)}`;
+    else if (dial.startsWith('0')) dial = `+98${dial.slice(1)}`;
+  }
+  return `tel:${dial}`;
+}
+
 function injectClinicContactPlaceholders(html, phoneDisplay, addressDisplay) {
   return String(html || '')
     .replace(/<!--\s*DYNAMIC_CLINIC_PHONE\s*-->/g, escapeHtmlText(phoneDisplay))
@@ -2282,11 +2353,15 @@ function injectClinicMapPlaceholders(html, lat, lng, clinicName) {
 function injectProfileMeta(html, clinic, clinicId, overlay) {
   const numericId = Number(clinicId);
   const isNahal = numericId === 114 || String(clinic && clinic.slug || '').trim() === 'nahal-clinic';
+  const isPishbahar = isPishbaharClinic(clinic || { id: numericId, slug: clinic && clinic.slug });
+  const isFree = isPishbahar || isFreeListing(clinic) || isFreeListing(overlay);
   const name = isNahal
     ? 'کلینیک نهال'
-    : trimOrNull(clinic.name) ||
-      trimOrNull(clinic.sliderTitle) ||
-      `مرکز ${clinicId}`;
+    : isPishbahar
+      ? PISHBAHAR_NAME
+      : trimOrNull(clinic.name) ||
+        trimOrNull(clinic.sliderTitle) ||
+        `مرکز ${clinicId}`;
   const localMods = resolveClinicLocalSeoModifiers(clinic, overlay);
   if (!localMods.city) localMods.city = 'شیراز';
   const nahalDescription =
@@ -2296,7 +2371,7 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
     ...localMods,
     ...(isNahal ? { description: nahalDescription } : {}),
   });
-  const title = isNahal ? nahalTitle : seo.title;
+  const title = isNahal ? nahalTitle : isPishbahar ? PISHBAHAR_TITLE : seo.title;
   const ogTitle = title;
   const display = resolveClinicDisplayContact(clinic, overlay);
   const address =
@@ -2305,8 +2380,10 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
     'شیراز';
   const phone = display.phoneRaw || '';
   const introFull = htmlToPlainText(overlay && overlay.intro, 500);
-  const description = seo.description;
-  const schemaDescription = introFull || seo.description;
+  const description = isPishbahar ? PISHBAHAR_DESCRIPTION : seo.description;
+  const schemaDescription = isPishbahar
+    ? PISHBAHAR_DESCRIPTION
+    : introFull || seo.description;
 
   const canonical = clinicProfileUrl(clinicId);
   const ogImage = clinicShareImage(clinic, clinicId);
@@ -2346,17 +2423,22 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
     name,
     medicalSpecialty,
     address: {
-      street: address,
+      street: isPishbahar ? PISHBAHAR_STREET : isFree ? null : address,
       city: localMods.city || 'شیراز',
-      region: 'فارس',
+      region: isFree ? null : 'فارس',
       country: 'IR',
     },
     telephone: contactInfo.phone || phone,
-    latitude: Number.isFinite(lat) ? lat : null,
-    longitude: Number.isFinite(lng) ? lng : null,
-    ratingValue: clinic.ratingValue != null ? clinic.ratingValue : clinic.rating,
-    reviewCount:
-      clinic.reviewCount != null
+    latitude: isFree ? null : Number.isFinite(lat) ? lat : null,
+    longitude: isFree ? null : Number.isFinite(lng) ? lng : null,
+    ratingValue: isFree
+      ? null
+      : clinic.ratingValue != null
+        ? clinic.ratingValue
+        : clinic.rating,
+    reviewCount: isFree
+      ? null
+      : clinic.reviewCount != null
         ? clinic.reviewCount
         : clinic.ratingCount != null
           ? clinic.ratingCount
@@ -2364,6 +2446,7 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
     url: clinicSlug.clinicProfilePath(clinicId),
     image: clinic.image,
     description: schemaDescription,
+    openingHours: isPishbahar ? PISHBAHAR_OPENING_HOURS : null,
   });
 
   const faqs = clinicProfileFaqs(clinic, {
@@ -2395,9 +2478,22 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
     jsonLd: [medicalEntity, crumbs.jsonLd, faqSchema].filter(Boolean),
   });
   out = injectProfileBreadcrumb(out, crumbs.html);
-  out = injectProfileH1(out, seo.h1);
+  out = injectProfileH1(out, isPishbahar ? PISHBAHAR_NAME : seo.h1);
   out = injectProfileFaqs(out, faqs);
-  out = injectClinicContactPlaceholders(out, display.phone, display.address);
+  out = injectClinicContactPlaceholders(
+    out,
+    display.phone,
+    isPishbahar ? PISHBAHAR_ADDRESS : display.address
+  );
+  if (isPishbahar) {
+    const hoursBlock =
+      '<p id="clinic-hours">' +
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
+      '<span>' +
+      escapeHtmlText(PISHBAHAR_HOURS) +
+      '</span></p>';
+    out = out.replace(/(<p id="clinic-phone">[\s\S]*?<\/p>)/, `$1\n                ${hoursBlock}`);
+  }
   out = injectClinicMapPlaceholders(
     out,
     Number.isFinite(lat) ? lat : null,
@@ -2419,8 +2515,54 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
       'g'
     );
     out = out.replace(legacyHeroRe, nahalHero.replace(/^\//, ''));
+  } else if (isPishbahar) {
+    const hero = '/assets/images/defaults/clinic-default.webp';
+    const preload =
+      `<link rel="preload" href="${hero}" as="image" type="image/webp" fetchpriority="high">`;
+    out = out.replace(/<!--\s*DYNAMIC_PROFILE_HERO_PRELOAD\s*-->/g, preload);
+    out = out.replace(
+      /(<img\b[^>]*\bid=["']clinic-image["'][^>]*\bsrc=["'])[^"']*(["'])/i,
+      `$1${hero}$2`
+    );
+    out = out.replace(
+      /(<img\b[^>]*\bid=["']clinic-image["'][^>]*\balt=["'])[^"']*(["'])/i,
+      `$1${escapeHtmlAttr('عکس ' + PISHBAHAR_NAME)}$2`
+    );
   } else {
     out = out.replace(/<!--\s*DYNAMIC_PROFILE_HERO_PRELOAD\s*-->/g, '');
+  }
+  if (isFree) {
+    const telHref = clinicTelHref(phone);
+    if (telHref) {
+      out = out.replace(
+        'id="clinic-phone-link" href="tel:+989007000462"',
+        `id="clinic-phone-link" href="${telHref}"`
+      );
+      out = out.replace(
+        'id="clinic-call" class="btn btn-soft" href="tel:+989007000462"',
+        `id="clinic-call" class="btn btn-soft" href="${telHref}"`
+      );
+      out = out.replace(
+        'id="clinic-appointment" class="btn btn-main" href="#"',
+        `id="clinic-appointment" class="btn btn-main" href="${telHref}"`
+      );
+    }
+    out = out.replace(
+      '<span class="profile-verified-badge">مرکز تایید شده</span>',
+      `<span class="profile-listing-pill">${FREE_LISTING_PILL}</span>`
+    );
+    out = out.replace(
+      'تیم سلام دکتر مراکز را حضوری بازدید می‌کند و قرارداد می‌بندد. مراکز برای فهرست‌شدن در سایت هزینه می‌پردازند و ترتیب نمایش به‌معنای توصیه یا تایید پزشکی نیست.',
+      FREE_LISTING_DISCLOSURE
+    );
+    if (!(Number.isFinite(lat) && Number.isFinite(lng))) {
+      out = out.replace(
+        '<section class="profile-location" id="profile-location"',
+        '<section class="profile-location" id="profile-location" hidden'
+      );
+      out = out.replace('data-lat="29.5918"', 'data-lat=""');
+      out = out.replace('data-lng="52.5837"', 'data-lng=""');
+    }
   }
   return out;
 }
@@ -2432,7 +2574,7 @@ function loadClinicOverlayForSeo(clinicId) {
       .prepare(
         `SELECT clinic_id, intro, contact_info, address, latitude, longitude, services_json,
                 dept1_title, dept1_phone, dept1_whatsapp,
-                dept2_title, dept2_phone, dept2_whatsapp, updated_at
+                dept2_title, dept2_phone, dept2_whatsapp, listing_type, updated_at
          FROM clinic_profiles WHERE clinic_id = ?`
       )
       .get(clinicId);
@@ -2918,6 +3060,11 @@ function serializeClinicProfileRow(row, catalogName) {
     longitude: row.longitude == null ? null : Number(row.longitude),
     services,
     services_json: services,
+    listingType: resolveListingType({
+      listingType: row.listing_type,
+      id: row.clinic_id,
+    }),
+    listing_type: row.listing_type || null,
     dept1_title: dept.dept1_title,
     dept1_phone: dept.dept1_phone,
     dept1_whatsapp: dept.dept1_whatsapp,
@@ -2986,7 +3133,7 @@ function handleGetClinicProfile(req, res) {
       .prepare(
         `SELECT clinic_id, intro, contact_info, address, latitude, longitude, services_json,
                 dept1_title, dept1_phone, dept1_whatsapp,
-                dept2_title, dept2_phone, dept2_whatsapp, updated_at
+                dept2_title, dept2_phone, dept2_whatsapp, listing_type, updated_at
          FROM clinic_profiles WHERE clinic_id = ?`
       )
       .get(clinicId);
@@ -3014,6 +3161,10 @@ function handleGetClinicProfile(req, res) {
       }
       payload.slug = clinicSlug.slugForClinic(clinicId);
       payload.profileUrl = clinicSlug.clinicProfilePath(clinicId);
+      payload.listingType = resolveListingType({
+        listingType: payload.listingType || payload.listing_type || (catalogClinic && catalogClinic.listingType),
+        id: clinicId,
+      });
       sendJson(res, 200, payload, method);
       return;
     }
@@ -3049,6 +3200,8 @@ function handleGetClinicProfile(req, res) {
           ...emptyDeptFields(),
           updatedAt: null,
           updated_at: null,
+          listingType: resolveListingType(catalogClinic),
+          listing_type: resolveListingType(catalogClinic),
           fromCatalog: true,
         },
         method
@@ -3079,7 +3232,7 @@ function handleAdminClinicProfilesList(res) {
       .prepare(
         `SELECT clinic_id, intro, contact_info, address, latitude, longitude, services_json,
                 dept1_title, dept1_phone, dept1_whatsapp,
-                dept2_title, dept2_phone, dept2_whatsapp, updated_at
+                dept2_title, dept2_phone, dept2_whatsapp, listing_type, updated_at
          FROM clinic_profiles ORDER BY clinic_id ASC`
       )
       .all();
@@ -3250,7 +3403,7 @@ async function handleAdminClinicProfilePost(req, res) {
       .prepare(
         `SELECT clinic_id, intro, contact_info, address, latitude, longitude, services_json,
                 dept1_title, dept1_phone, dept1_whatsapp,
-                dept2_title, dept2_phone, dept2_whatsapp, updated_at
+                dept2_title, dept2_phone, dept2_whatsapp, listing_type, updated_at
          FROM clinic_profiles WHERE clinic_id = ?`
       )
       .get(clinicId);
@@ -4278,6 +4431,17 @@ const server = http.createServer(async (req, res) => {
         rawPathOnly.startsWith('/shiraz')
       ) {
         sendPermanentRedirect(res, rawPathOnly.replace(/\/+$/, '') + qs, method);
+        return;
+      }
+
+      // Trailing slash on /doctor/:slug → one-hop 301 to the bare profile URL.
+      if (
+        rawPathOnly.length > 1 &&
+        rawPathOnly.endsWith('/') &&
+        rawPathOnly.startsWith('/doctor/')
+      ) {
+        const bare = rawPathOnly.replace(/\/+$/, '') || '/';
+        sendPermanentRedirect(res, (bare === '/doctor' ? '/' : bare) + qs, method);
         return;
       }
 

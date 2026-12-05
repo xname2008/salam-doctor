@@ -56,7 +56,50 @@ const clinicsData = [
     "sliderTitle": "کلینیک نهال",
     "sliderTagline": "کلینیک کاشت مو،پوست،لیزر و زیبایی",
     "showInSlider": true,
-    "name": "کلینیک تخصصی پوست مو و زیبایی نهال"
+    "name": "کلینیک تخصصی پوست مو و زیبایی نهال",
+    "listingType": "partner"
+  },
+  {
+    "id": 130,
+    "slug": "pishbahar-hair-transplant",
+    "listingType": "free",
+    "name": "مرکز کاشت مو پیشبهار شیراز",
+    "city": "شیراز",
+    "address": "شیراز، عفیف‌آباد، خیابان عفیف‌آباد، بین عرفان منش و بلوار ستارخان",
+    "streetAddress": "عفیف‌آباد، بین عرفان منش و بلوار ستارخان",
+    "phone": "09033502289",
+    "image": "/assets/images/defaults/clinic-default.webp",
+    "heroImage": "/assets/images/defaults/clinic-default.webp",
+    "description": "مرکز کاشت مو پیشبهار به مدیریت ندا پیشبهار (دارای مدرک پیراپزشکی از دانشگاه علوم پزشکی شیراز) در شهر شیراز خدمات کاشت مو، شقیقه، ابرو، ریش و درمان‌های تقویتی شامل هیر فیلر، پی‌آر‌پی (PRP) و انواع مزوتراپی را ارائه می‌دهد.",
+    "contact_info": {
+      "phone": "09033502289",
+      "whatsapp": "https://wa.me/989033502289",
+      "instagram": "https://instagram.com/kashtemoo_pishbahar"
+    },
+    "services": [
+      { "label": "کاشت مو", "slug": "hair-transplant", "url": "/shiraz/hair-transplant" },
+      { "label": "کاشت شقیقه", "slug": "hair-temple-transplant", "url": "/shiraz/hair-transplant" },
+      { "label": "کاشت ابرو", "slug": "eyebrow-transplant", "url": "/shiraz/eyebrow-transplant" },
+      { "label": "کاشت ریش", "slug": "beard-transplant", "url": "/shiraz/eyebrow-transplant" },
+      { "label": "تزریق هیر فیلر", "slug": "hair-filler", "url": "/shiraz/mesotherapy" },
+      { "label": "پی‌آر‌پی (PRP)", "slug": "prp-hair", "url": "/shiraz/mesotherapy" },
+      { "label": "انواع مزوتراپی", "slug": "mesotherapy", "url": "/shiraz/mesotherapy" }
+    ],
+    "hubSlugs": ["hair-transplant", "eyebrow-transplant", "mesotherapy"],
+    "rating": null,
+    "reviewCount": null,
+    "openingHours": "Mo-Su 08:00-22:30",
+    "openingHoursDisplay": "شنبه تا جمعه، ۸:۰۰ تا ۲۲:۳۰",
+    "faqs": [
+      {
+        "question": "در مرکز کاشت مو پیشبهار شیراز چه خدماتی ارائه می‌شود؟",
+        "answer": "بر اساس اطلاعات منتشرشده این مرکز، خدمات شامل کاشت مو، کاشت شقیقه، کاشت ابرو، کاشت ریش، تزریق هیر فیلر، پی‌آر‌پی (PRP) و انواع مزوتراپی است."
+      },
+      {
+        "question": "هزینه خدمات در مرکز کاشت مو پیشبهار شیراز چقدر است؟",
+        "answer": "هزینه خدمات به نوع خدمت، روش انجام کار، تعداد گرافت یا جلسات لازم و ارزیابی اولیه بستگی دارد. قیمت دقیق را مرکز پس از بررسی، به‌صورت کتبی اعلام می‌کند."
+      }
+    ]
   }
 ];
 
