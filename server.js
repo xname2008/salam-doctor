@@ -57,6 +57,8 @@ const {
   PISHBAHAR_OPENING_HOURS,
   PISHBAHAR_BIO,
   PISHBAHAR_NAME,
+  NAHAL_ID,
+  NAHAL_HAIR_PHONE,
 } = require('./realClinics');
 const { GTM_HEAD_HTML, GTM_BODY_HTML } = require('./scripts/gtm-snippets');
 const { formatPersianJalaliDate } = require('./persianDate');
@@ -511,6 +513,7 @@ function openDb() {
     "UPDATE clinic_profiles SET listing_type = 'partner' WHERE listing_type IS NULL OR trim(listing_type) = ''"
   ).run();
   ensurePishbaharProfile(db);
+  ensureNahalHairDeptPhone(db);
 
   if (typeof ensureSiteSettingsTable === 'function') {
     try {
@@ -528,6 +531,13 @@ function openDb() {
   }
 
   return db;
+}
+
+function ensureNahalHairDeptPhone(db) {
+  db.prepare('UPDATE clinic_profiles SET dept1_phone = ? WHERE clinic_id = ?').run(
+    NAHAL_HAIR_PHONE,
+    NAHAL_ID
+  );
 }
 
 function ensurePishbaharProfile(db) {
@@ -2564,7 +2574,86 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
       out = out.replace('data-lng="52.5837"', 'data-lng=""');
     }
   }
+  if (isNahal) {
+    out = injectNahalDepartmentPhones(out, overlay);
+  }
   return out;
+}
+
+function deptConsultTilesHtml(title, phone, whatsapp) {
+  const label = String(title || '').trim() || 'مشاوره';
+  const waRaw = trimOrNull(whatsapp);
+  let waHref = null;
+  if (waRaw && /^https?:\/\//i.test(waRaw)) waHref = waRaw;
+  else if (waRaw) {
+    let digits = String(waRaw).replace(/[^\d]/g, '');
+    if (digits.startsWith('00')) digits = digits.slice(2);
+    if (digits.startsWith('0')) digits = `98${digits.slice(1)}`;
+    if (digits.length >= 10) waHref = `https://wa.me/${digits}`;
+  }
+  const phoneHref = phone ? clinicTelHref(phone) : '';
+  if (!waHref && !phoneHref) return '';
+  let html =
+    `<div class="clinic-consult-tiles flex flex-row gap-3" role="group" aria-label="مشاوره ${escapeHtmlAttr(label)}">`;
+  if (waHref) {
+    html +=
+      `<a class="clinic-consult-tile clinic-consult-tile--whatsapp" href="${escapeHtmlAttr(waHref)}" target="_blank" rel="noopener noreferrer">` +
+      `<span class="clinic-consult-tile__icon" aria-hidden="true"></span>` +
+      `<span>مشاوره واتس‌اپ - ${escapeHtmlText(label)}</span></a>`;
+  }
+  if (phoneHref) {
+    html +=
+      `<a class="clinic-consult-tile clinic-consult-tile--phone" href="${escapeHtmlAttr(phoneHref)}" dir="ltr">` +
+      `<span class="clinic-consult-tile__icon" aria-hidden="true"></span>` +
+      `<span>مشاوره تلفنی - ${escapeHtmlText(label)}</span>` +
+      `<span dir="ltr">${escapeHtmlText(String(phone))}</span></a>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function injectNahalDepartmentPhones(html, overlay) {
+  const dept = normalizeDeptFields(overlay || {});
+  let intro = overlay && introLooksStructured(overlay.intro) ? String(overlay.intro) : '';
+  if (!introLooksStructured(intro)) {
+    try {
+      intro = fs.readFileSync(clinicStaticIntroPath(NAHAL_ID), 'utf8');
+    } catch (_err) {
+      intro = '';
+    }
+  }
+  if (!introLooksStructured(intro)) return html;
+  const tiles = [
+    deptConsultTilesHtml(dept.dept1_title || 'کاشت مو', NAHAL_HAIR_PHONE, dept.dept1_whatsapp),
+    deptConsultTilesHtml(
+      dept.dept2_title || 'پوست و زیبایی',
+      dept.dept2_phone,
+      dept.dept2_whatsapp
+    ),
+  ];
+  let index = 0;
+  const withTiles = intro.replace(
+    /<section\b[^>]*class="[^"]*clinic-intro__block[^"]*"[\s\S]*?<\/section>/g,
+    (block) => {
+      if (!block.includes('clinic-intro__section-label')) return block;
+      const tile = tiles[index] || '';
+      const title = index === 0 ? dept.dept1_title : dept.dept2_title;
+      index += 1;
+      let next = block;
+      if (title) {
+        next = next.replace(
+          /(<h3\b[^>]*class="[^"]*clinic-intro__section-title[^"]*"[^>]*>[\s\S]*?<\/span>)\s*[\s\S]*?(<\/h3>)/,
+          `$1 ${escapeHtmlText(title)}$2`
+        );
+      }
+      if (!tile) return next;
+      return next.replace(/<\/section>\s*$/, `${tile}</section>`);
+    }
+  );
+  return String(html).replace(
+    '<div class="profile-special-text w-full" id="profile-special-text"></div>',
+    `<div class="profile-special-text w-full" id="profile-special-text">${withTiles}</div>`
+  );
 }
 
 function loadClinicOverlayForSeo(clinicId) {

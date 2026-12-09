@@ -21,6 +21,18 @@ const FREE_LISTING_DISCLOSURE =
 const PARTNER_LISTING_DISCLOSURE =
   'تیم سلام دکتر مراکز را حضوری بازدید می‌کند و قرارداد می‌بندد. مراکز برای فهرست‌شدن در سایت هزینه می‌پردازند و ترتیب نمایش به‌معنای توصیه یا تایید پزشکی نیست.';
 
+const NAHAL_ID = 114;
+const NAHAL_HAIR_PHONE = '09909916030';
+const NAHAL_TRANSPLANT_CARD_NAME = 'کلینیک تخصصی کاشت مو نهال شیراز';
+const NAHAL_TRANSPLANT_INTRO =
+  'به‌گفته این مرکز، دارای رتبه ۱ بیشترین مراجعه‌کننده کاشت مو و کاشت ابرو بدون جراحی در شیراز.';
+const NAHAL_TRANSPLANT_HUBS = new Set([
+  'hair-transplant',
+  'eyebrow-transplant',
+  'micro-fit-hair-transplant',
+  'hair-transplant-installment',
+]);
+
 const PISHBAHAR_ID = 130;
 const PISHBAHAR_SLUG = 'pishbahar-hair-transplant';
 const PISHBAHAR_NAME = 'مرکز کاشت مو پیشبهار شیراز';
@@ -127,6 +139,22 @@ function isFreeListing(clinic) {
   return resolveListingType(clinic) === 'free';
 }
 
+function applyNahalTransplantHubOverrides(data, hubSlug) {
+  const key = String(hubSlug || '')
+    .trim()
+    .toLowerCase();
+  if (!NAHAL_TRANSPLANT_HUBS.has(key) || !data || !Array.isArray(data.clinics)) {
+    return data;
+  }
+  for (const clinic of data.clinics) {
+    if (!clinic || Number(clinic.id) !== NAHAL_ID) continue;
+    clinic.name = NAHAL_TRANSPLANT_CARD_NAME;
+    clinic.phone = NAHAL_HAIR_PHONE;
+    clinic.hubIntro = NAHAL_TRANSPLANT_INTRO;
+  }
+  return data;
+}
+
 function isPishbaharClinic(clinicOrId) {
   if (clinicOrId && typeof clinicOrId === 'object') {
     const id = toPositiveInt(
@@ -146,6 +174,11 @@ module.exports = {
   FREE_LISTING_PILL,
   FREE_LISTING_DISCLOSURE,
   PARTNER_LISTING_DISCLOSURE,
+  NAHAL_ID,
+  NAHAL_HAIR_PHONE,
+  NAHAL_TRANSPLANT_CARD_NAME,
+  NAHAL_TRANSPLANT_INTRO,
+  NAHAL_TRANSPLANT_HUBS,
   PISHBAHAR_ID,
   PISHBAHAR_SLUG,
   PISHBAHAR_NAME,
@@ -166,4 +199,5 @@ module.exports = {
   resolveListingType,
   isFreeListing,
   isPishbaharClinic,
+  applyNahalTransplantHubOverrides,
 };

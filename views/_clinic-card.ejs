@@ -47,6 +47,13 @@
       <address class="not-italic text-xs md:text-sm text-slate-500 leading-relaxed"><%= c.address %></address>
     <% } %>
 
+    <% if (c.hubIntro && c.phone) { %>
+      <a href="tel:<%= String(c.phone).replace(/[^\d+]/g, '') %>" class="text-sm font-bold text-slate-800 hover:text-sky-700" dir="ltr"><%= c.phone %></a>
+    <% } %>
+    <% if (c.hubIntro) { %>
+      <p class="text-xs md:text-sm leading-relaxed text-slate-600"><%= c.hubIntro %></p>
+    <% } %>
+
     <% if (c.devices && c.devices.length) { %>
       <div class="flex flex-wrap gap-1.5" aria-label="دستگاه‌های مرکز">
         <% c.devices.slice(0, 5).forEach(function(d) { %>

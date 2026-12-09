@@ -111,6 +111,10 @@
         <% } %>
       </dl>
 
+      <% if (c.hubIntro) { %>
+        <p class="text-sm leading-relaxed text-slate-600"><%= c.hubIntro %></p>
+      <% } %>
+
       <div class="mt-auto flex flex-col gap-2 sm:flex-row sm:items-center">
         <a href="<%= ctaHref %>" class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-sky-500 px-5 py-3.5 text-sm font-extrabold text-white shadow-md shadow-sky-500/25 transition hover:bg-sky-600 hover:shadow-lg">
           درخواست نوبت مشاوره
