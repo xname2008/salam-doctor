@@ -17,10 +17,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <!-- DYNAMIC_SEO_TAGS -->
   <!-- DYNAMIC_CLINIC_BOOTSTRAP -->
   <link rel="preload" href="assets/fonts/Vazirmatn-RD-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="images/sample-clinic-services.webp" as="image" type="image/webp">
+  <!-- DYNAMIC_PROFILE_HERO_PRELOAD -->
   <link rel="stylesheet" href="assets/css/shared.css?v=20260903b">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css?v=1">
-  <link rel="stylesheet" href="assets/js/clinic-galleries.css?v=20260723f">
+  <link rel="stylesheet" href="assets/js/clinic-galleries.css?v=20261113">
   <script src="assets/vendor/leaflet/leaflet.js?v=1" defer></script>
   <style>
     /* Shared base/topbar/buttons/footer/chat/nav styles live in assets/css/shared.css */
@@ -231,9 +231,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       background:#e8f4fd;color:var(--blue);border:1px solid #b8d9ef;
       border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:700
     }
+    .profile-listing-pill{
+      display:inline-flex;align-items:center;align-self:flex-start;
+      background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;
+      border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:700
+    }
     .profile-meta{display:flex;flex-direction:column;gap:12px;padding-top:4px}
-  #clinic-address,
-    #clinic-phone{
+    #clinic-address,
+    #clinic-phone,
+    #clinic-hours{
       display:flex;align-items:flex-start;gap:10px;
       font-size:1rem;line-height:1.8;color:var(--muted)
     }
@@ -463,9 +469,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </svg>
           </a>
           <div class="dropdown-content">
-            <a href="hair-transplant.html">کاشت مو و ابرو</a>
-            <a href="skin-rejuvenation.html">پوست و جوانسازی</a>
-            <a href="injection.html">تزریقات زیبایی</a>
+            <a href="/shiraz/hair-transplant">کاشت مو و ابرو</a>
+            <a href="/shiraz/skin-rejuvenation">پوست و جوانسازی</a>
+            <a href="/shiraz/injectables">تزریقات زیبایی</a>
           </div>
         </div>
         <div class="dropdown">
@@ -476,8 +482,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </svg>
           </a>
           <div class="dropdown-content">
-            <a href="laser-hair.html">لیزر موهای زائد</a>
-            <a href="cosmetic-surgery.html">جراحی زیبایی</a>
+            <a href="/shiraz/laser-hair-removal">لیزر موهای زائد</a>
+            <a href="/shiraz/cosmetic-surgery">جراحی زیبایی</a>
           </div>
         </div>
         <div class="dropdown">
@@ -488,17 +494,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </svg>
           </a>
           <div class="dropdown-content">
-            <a href="slimming.html">لاغری و پیکرتراشی</a>
+            <a href="/shiraz/slimming">لاغری و پیکرتراشی</a>
           </div>
         </div>
-        <a href="lasik.html">لیزیک</a>
-        <a href="femto-lasik.html">فمتولیزیک</a>
-        <a href="prk.html">PRK</a>
-        <a href="articles.html">مقالات</a>
-        <a href="products.html">محصولات زیبایی</a>
-        <a href="pharmacy.html">داروخانه</a>
-        <a href="faq.html">سوالات متداول</a>
-        <a href="about.html">درباره ما</a>
+        <a href="/shiraz/lasik">لیزیک</a>
+        <a href="/shiraz/femto-lasik">فمتولیزیک</a>
+        <a href="/shiraz/prk">PRK</a>
+        <a href="/articles">مقالات</a>
+        <a href="/products">محصولات زیبایی</a>
+        <a href="/shiraz/pharmacy">داروخانه</a>
+        <a href="/faq">سوالات متداول</a>
+        <a href="/about">درباره ما</a>
       </nav>
       <button id="nav-hamburger" class="nav-hamburger" aria-label="منو"
               aria-expanded="false" aria-controls="mobile-drawer">
@@ -514,20 +520,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <div class="drawer-body">
       <a href="/">خانه</a>
-      <a href="hair-transplant.html">کاشت مو و ابرو</a>
-      <a href="skin-rejuvenation.html">پوست و جوانسازی</a>
-      <a href="injection.html">تزریقات زیبایی</a>
-      <a href="laser-hair.html">لیزر موهای زائد</a>
-      <a href="cosmetic-surgery.html">جراحی زیبایی</a>
-      <a href="slimming.html">لاغری و پیکرتراشی</a>
-      <a href="lasik.html">لیزیک</a>
-      <a href="femto-lasik.html">فمتولیزیک</a>
-      <a href="prk.html">PRK</a>
-      <a href="products.html">محصولات زیبایی</a>
-      <a href="pharmacy.html">داروخانه</a>
-      <a href="faq.html">سوالات متداول</a>
-      <a href="articles.html">مقالات</a>
-      <a href="about.html">درباره ما</a>
+      <a href="/shiraz/hair-transplant">کاشت مو و ابرو</a>
+      <a href="/shiraz/skin-rejuvenation">پوست و جوانسازی</a>
+      <a href="/shiraz/injectables">تزریقات زیبایی</a>
+      <a href="/shiraz/laser-hair-removal">لیزر موهای زائد</a>
+      <a href="/shiraz/cosmetic-surgery">جراحی زیبایی</a>
+      <a href="/shiraz/slimming">لاغری و پیکرتراشی</a>
+      <a href="/shiraz/lasik">لیزیک</a>
+      <a href="/shiraz/femto-lasik">فمتولیزیک</a>
+      <a href="/shiraz/prk">PRK</a>
+      <a href="/products">محصولات زیبایی</a>
+      <a href="/shiraz/pharmacy">داروخانه</a>
+      <a href="/faq">سوالات متداول</a>
+      <a href="/articles">مقالات</a>
+      <a href="/about">درباره ما</a>
       <a href="tel:+989007000462" class="drawer-cta" dir="ltr" data-site-phone="support">پشتیبانی سایت: ۰۹۰۰۷۰۰۰۴۶۲</a>
     </div>
   </nav>
@@ -559,7 +565,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             >
               <img
                 id="clinic-image"
-                src="images/sample-clinic-services.webp"
+                src="/assets/images/defaults/clinic-default.webp"
                 alt="عکس کلینیک در شیراز"
                 width="1280"
                 height="720"
@@ -666,7 +672,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <div class="profile-logo-frame" id="clinic-logo-frame" hidden>
                   <img
                     id="clinic-logo"
-                    src="images/sample-clinic-services.webp"
+                    src="/assets/images/defaults/clinic-default.webp"
                     alt="لوگوی کلینیک"
                     width="96"
                     height="96"
@@ -679,6 +685,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                   <span class="profile-verified-badge">مرکز تایید شده</span>
                 </div>
               </div>
+              <p class="profile-listing-disclosure" style="margin:12px 0 0;font-size:.9rem;line-height:1.8;color:#475569">تیم سلام دکتر مراکز را حضوری بازدید می‌کند و قرارداد می‌بندد. مراکز برای فهرست‌شدن در سایت هزینه می‌پردازند و ترتیب نمایش به‌معنای توصیه یا تایید پزشکی نیست.</p>
               <div class="profile-meta">
                 <p id="clinic-address">
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -838,24 +845,27 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <a href="/shiraz/laser-hair-removal">لیزر موهای زائد در شیراز</a>
             <a href="/shiraz/fillers">تزریق فیلر در شیراز</a>
             <a href="/shiraz/skin-rejuvenation">جوانسازی پوست در شیراز</a>
+            <a href="/shiraz/cosmetic-surgery">جراحی زیبایی در شیراز</a>
+            <a href="/shiraz/breast-surgery">جراحی سینه در شیراز</a>
+            <a href="/shiraz/dermatology">پوست و مو در شیراز</a>
             <a href="/tehran/hair-transplant">کاشت مو در تهران</a>
           </div>
         </div>
         <div class="footer-col">
           <h4>راهنمای بیماران</h4>
           <div class="footer-links">
-            <a href="/faq.html">پرسش‌های متداول</a>
-            <a href="/about.html">درباره ما</a>
-            <a href="/articles.html">مقالات آموزشی</a>
+            <a href="/faq">پرسش‌های متداول</a>
+            <a href="/about">درباره ما</a>
+            <a href="/articles">مقالات آموزشی</a>
             <a href="/sitemap">نقشه سایت</a>
           </div>
         </div>
         <div class="footer-col">
           <h4>مقالات جدید</h4>
           <div class="footer-links">
-            <a href="/articles/laser-hair-removal-comparison.html">مقایسه لیزر کاندلا و الکساندرایت</a>
-            <a href="/articles/fit-hair-transplant-cost.html">هزینه و مراقبت کاشت مو FIT</a>
-            <a href="/articles.html">همه مقالات</a>
+            <a href="/articles/laser-hair-removal-comparison">مقایسه لیزر کاندلا و الکساندرایت</a>
+            <a href="/articles/fit-hair-transplant-cost">هزینه و مراقبت کاشت مو FIT</a>
+            <a href="/articles">همه مقالات</a>
           </div>
         </div>
       </div>
@@ -865,19 +875,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <nav id="mobile-nav" class="mobile-nav">
     <div class="mobile-grid">
-      <a class="btn btn-soft" href="skin-rejuvenation.html">پوست و زیبایی</a>
-      <a class="btn btn-soft" href="hair-transplant.html">مو و کاشت</a>
+      <a class="btn btn-soft" href="/shiraz/skin-rejuvenation">پوست و زیبایی</a>
+      <a class="btn btn-soft" href="/shiraz/hair-transplant">مو و کاشت</a>
       <a id="mobile-clinic-call" class="btn btn-main" href="#" dir="ltr" hidden>تماس تلفنی</a>
       <a id="mobile-clinic-whatsapp" class="btn btn-green" href="#" target="_blank" rel="noopener noreferrer" hidden>واتس‌اپ</a>
     </div>
   </nav>
 
-  <script src="/assets/js/clinic-slugs.js?v=20260903s"></script>
+  <script src="/assets/js/clinic-slugs.js?v=20261205a"></script>
   <script src="/assets/js/clinic-profile-url.js?v=20260903t"></script>
-  <script src="data.min.js?v=20260805b" defer></script>
+  <script src="data.min.js?v=20261205c" defer></script>
   <script defer src="assets/js/socket.io.min.js"></script>
   <script src="assets/js/shared.js?v=20260903s" defer></script>
-  <script src="assets/js/clinic-galleries.js?v=20260723f" defer></script>
+  <script src="assets/js/clinic-galleries.js?v=20261113" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
     (function () {
@@ -935,6 +945,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       }
 
       function clinicDisplayName(clinic) {
+        var id = Number(clinic && clinic.id);
+        var slug = String((clinic && clinic.slug) || '').trim();
+        if (id === 114 || slug === 'nahal-clinic') return 'کلینیک نهال';
         return (
           clinic.profileTitle ||
           clinic.displayName ||
@@ -944,14 +957,57 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         );
       }
 
+      function isFreeListing(clinic) {
+        return String((clinic && (clinic.listingType || clinic.listing_type)) || '').toLowerCase() === 'free';
+      }
+
+      function isPishbahar(clinic) {
+        var id = Number(clinic && clinic.id);
+        var slug = String((clinic && clinic.slug) || '').trim();
+        return id === 130 || slug === 'pishbahar-hair-transplant';
+      }
+
+      var FREE_LISTING_DISCLOSURE = 'اطلاعات این مرکز از منابع عمومی جمع‌آوری شده است. سلام دکتر بازدید حضوری یا قرارداد همکاری با این مرکز ندارد و درج آن به‌معنای تایید یا توصیه پزشکی نیست.';
+
+      function applyListingChrome(clinic) {
+        if (!isFreeListing(clinic) && !isPishbahar(clinic)) return;
+        var badge = document.querySelector('.profile-verified-badge, .profile-listing-pill');
+        if (badge) {
+          badge.className = 'profile-listing-pill';
+          badge.textContent = 'اطلاعات عمومی';
+        }
+        var disclosure = document.querySelector('.profile-listing-disclosure');
+        if (disclosure) disclosure.textContent = FREE_LISTING_DISCLOSURE;
+      }
+
       function clinicProfileTitle(clinic) {
+        var id = Number(clinic && clinic.id);
+        var slug = String((clinic && clinic.slug) || '').trim();
+        if (id === 114 || slug === 'nahal-clinic') {
+          return 'کلینیک نهال شیراز | ستارخان، بین فرعی ۴ و ۶ | آدرس و نوبت';
+        }
+        if (isPishbahar(clinic)) {
+          return 'مرکز کاشت مو پیشبهار شیراز | عفیف‌آباد | خدمات و تماس';
+        }
         var displayName = clinicDisplayName(clinic);
-        var city = clinic.city || clinic.cityFa || clinic.city_name || 'شیراز';
-        return displayName + ' در ' + city + ' | سلام دکتر';
+        return displayName + ' شیراز | پوست، مو و زیبایی | آدرس و نوبت | سلام دکتر';
       }
 
       function clinicLocalSeoHeadline(clinic) {
-        return clinicDisplayName(clinic);
+        if (isPishbahar(clinic)) return 'مرکز کاشت مو پیشبهار شیراز';
+        return clinicDisplayName(clinic) + ' شیراز | پوست، مو و زیبایی';
+      }
+
+      function clinicProfileDescription(clinic) {
+        var id = Number(clinic && clinic.id);
+        var slug = String((clinic && clinic.slug) || '').trim();
+        if (id === 114 || slug === 'nahal-clinic') {
+          return 'آدرس کلینیک نهال شیراز: ستارخان، بین فرعی ۴ و ۶. مسیریابی روی نقشه، راه‌های ارتباطی و درخواست نوبت برای پوست، مو، زیبایی و کاشت مو FIT و میکروگرافت.';
+        }
+        if (isPishbahar(clinic)) {
+          return 'آدرس مرکز کاشت مو پیشبهار شیراز: عفیف‌آباد، بین عرفان منش و ستارخان. اطلاعات تماس، ساعات کاری و فهرست خدمات کاشت مو، شقیقه، ابرو، ریش، PRP و مزوتراپی.';
+        }
+        return null;
       }
 
       const clinicName = document.getElementById('clinic-name');
@@ -964,21 +1020,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       var localSeoHeadline = clinicLocalSeoHeadline(clinic);
       if (clinicName) clinicName.textContent = localSeoHeadline;
+      applyListingChrome(clinic);
 
       (function updateProfileMeta(headline, clinicDesc) {
         var pageTitle = clinicProfileTitle(clinic);
+        var pageDesc = clinicProfileDescription(clinic) ||
+          (headline + '. ' + (clinicDesc || 'رزرو نوبت آنلاین از طریق سلام دکتر.'));
         document.title = pageTitle;
         var metaDesc = document.querySelector('meta[name="description"]');
-        if (metaDesc) {
-          metaDesc.setAttribute(
-            'content',
-            headline + '. ' + (clinicDesc || 'رزرو نوبت آنلاین از طریق سلام دکتر.')
-          );
-        }
+        if (metaDesc) metaDesc.setAttribute('content', pageDesc);
         var ogTitle = document.querySelector('meta[property="og:title"]');
         var ogDesc = document.querySelector('meta[property="og:description"]');
-        if (ogTitle) ogTitle.setAttribute('content', headline);
-        if (ogDesc) ogDesc.setAttribute('content', headline + ' — سلام دکتر');
+        if (ogTitle) ogTitle.setAttribute('content', pageTitle);
+        if (ogDesc) ogDesc.setAttribute('content', pageDesc);
+        var twTitle = document.querySelector('meta[name="twitter:title"]');
+        var twDesc = document.querySelector('meta[name="twitter:description"]');
+        if (twTitle) twTitle.setAttribute('content', pageTitle);
+        if (twDesc) twDesc.setAttribute('content', pageDesc);
         var canonical = document.querySelector('link[rel="canonical"]');
         if (canonical) {
           var path = (typeof window.clinicProfilePath === 'function')
@@ -1180,6 +1238,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             SOCIAL_ICONS.phone +
             '</span><span>مشاوره تلفنی - ' +
             escapeHtml(label) +
+            '</span><span dir="ltr">' +
+            escapeHtml(String(phone)) +
             '</span></a>';
         }
         html += '</div>';
@@ -1262,6 +1322,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         });
 
         var blocks = root.querySelectorAll('.clinic-intro__block');
+        // Department sections are the numbered ones; unnumbered blocks (pricing, notes) sit between them.
+        var numbered = Array.prototype.filter.call(blocks, function (b) {
+          return !!b.querySelector('.clinic-intro__section-label');
+        });
+        if (numbered.length) blocks = numbered;
         var d = dept || {};
         var c = contact || {};
 
@@ -1397,9 +1462,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         var phoneHref = contact && contact.phone ? toTelHref(contact.phone) : null;
         var whatsappHref = toWhatsAppHref(contact);
         var instagramHref = contact && contact.instagram ? String(contact.instagram).trim() : '';
+        var allowPlatformMessengers = !isFreeListing(clinic);
         var telegramHref =
           (contact && contact.telegram && String(contact.telegram).trim()) ||
-          PLATFORM_MESSENGER_FALLBACKS.telegram;
+          (allowPlatformMessengers ? PLATFORM_MESSENGER_FALLBACKS.telegram : '');
         var rubikaHref =
           contact && (contact.rubika_link || contact.rubikaLink || contact.rubika)
             ? String(contact.rubika_link || contact.rubikaLink || contact.rubika).trim()
@@ -1433,8 +1499,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
         if (!section || !wrap) return;
 
-        var socialRubikaHref = rubikaHref || PLATFORM_MESSENGER_FALLBACKS.rubika;
-        var socialBaleHref = baleHref || PLATFORM_MESSENGER_FALLBACKS.bale;
+        var socialRubikaHref = rubikaHref || (allowPlatformMessengers ? PLATFORM_MESSENGER_FALLBACKS.rubika : '');
+        var socialBaleHref = baleHref || (allowPlatformMessengers ? PLATFORM_MESSENGER_FALLBACKS.bale : '');
 
         var items = [
           { key: 'telegram', label: 'تلگرام', href: telegramHref, external: true },
@@ -1538,6 +1604,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         var lat = coords && coords.latitude != null ? Number(coords.latitude) : NaN;
         var lng = coords && coords.longitude != null ? Number(coords.longitude) : NaN;
         var hasClinicCoords = Number.isFinite(lat) && Number.isFinite(lng);
+        if (!hasClinicCoords && isFreeListing(clinic)) {
+          section.hidden = true;
+          setActionLink(document.getElementById('action-route'), null, true);
+          refreshActionBarVisibility();
+          return;
+        }
         if (!hasClinicCoords) {
           lat = SHIRAZ_CENTER.latitude;
           lng = SHIRAZ_CENTER.longitude;
@@ -1728,7 +1800,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
         var heroSrc = (media && media.hero)
           ? joinAsset(base, media.hero)
-          : (clinic.image || 'images/sample-clinic-services.webp');
+          : (clinic.image || '/assets/images/defaults/clinic-default.webp');
         if (clinicImage) {
           clinicImage.src = heroSrc;
           var heroAltName = String(clinic.name || '').trim() || 'مرکز درمانی';
@@ -1752,7 +1824,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           base &&
           media &&
           ((media.gallery && media.gallery.length) ||
-            (media.beforeAfter && media.beforeAfter.length))
+            (media.beforeAfter && media.beforeAfter.length) ||
+            (media.beforeAfterGroups && media.beforeAfterGroups.length))
         ) {
           galleriesRoot.dataset.assetsBase = base;
           galleriesRoot.dataset.clinicName = clinic.name || '';
@@ -1785,7 +1858,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       applyClinicMedia(clinic, null);
       refreshProfileToc();
       if (clinic.assetsBase) {
-        fetch(String(clinic.assetsBase).replace(/\/$/, '') + '/media.json')
+        fetch(String(clinic.assetsBase).replace(/\/$/, '') + '/media.json?v=20261113')
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (media) {
             if (media) applyClinicMedia(clinic, media);
@@ -1800,14 +1873,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       }
 
       var CLINIC_CATEGORY_HINTS = [
-        { id: 'hair', name: 'کاشت مو و ابرو', href: 'hair-transplant.html', keywords: ['کاشت', 'مو', 'ابرو', 'ریش'] },
-        { id: 'skin', name: 'جوانسازی و پوست', href: 'skin-rejuvenation.html', keywords: ['پوست', 'جوان', 'فیشیال', 'هایفو', 'مزو'] },
-        { id: 'laser', name: 'لیزر موهای زائد', href: 'laser-hair.html', keywords: ['لیزر', 'الکساندرایت', 'کندلا', 'تیتانیوم'] },
-        { id: 'injection', name: 'تزریقات زیبایی', href: 'injection.html', keywords: ['تزریق', 'بوتاکس', 'ژل', 'فیلر', 'مزوژل'] },
-        { id: 'surgery', name: 'جراحی زیبایی', href: 'cosmetic-surgery.html', keywords: ['جراحی', 'بلفارو', 'لابیا', 'سانترال', 'لیفت'] },
-        { id: 'slimming', name: 'لاغری و پیکرتراشی', href: 'slimming.html', keywords: ['لاغری', 'پیکرتراشی', 'کرایو', 'چربی'] },
-        { id: 'lasik', name: 'لیزیک', href: 'lasik.html', keywords: ['لیزیک', 'چشم'] },
-        { id: 'prk', name: 'پی‌آر‌کی', href: 'prk.html', keywords: ['prk', 'پی آر کی'] }
+        { id: 'hair', name: 'کاشت مو و ابرو', href: '/shiraz/hair-transplant', keywords: ['کاشت', 'مو', 'ابرو', 'ریش'] },
+        { id: 'skin', name: 'جوانسازی و پوست', href: '/shiraz/skin-rejuvenation', keywords: ['پوست', 'جوان', 'فیشیال', 'هایفو', 'مزو'] },
+        { id: 'laser', name: 'لیزر موهای زائد', href: '/shiraz/laser-hair-removal', keywords: ['لیزر', 'الکساندرایت', 'کندلا', 'تیتانیوم'] },
+        { id: 'injection', name: 'تزریقات زیبایی', href: '/shiraz/injectables', keywords: ['تزریق', 'بوتاکس', 'ژل', 'فیلر', 'مزوژل'] },
+        { id: 'surgery', name: 'جراحی زیبایی', href: '/shiraz/cosmetic-surgery', keywords: ['جراحی', 'بلفارو', 'لابیا', 'سانترال', 'لیفت'] },
+        { id: 'slimming', name: 'لاغری و پیکرتراشی', href: '/shiraz/slimming', keywords: ['لاغری', 'پیکرتراشی', 'کرایو', 'چربی'] },
+        { id: 'lasik', name: 'لیزیک', href: '/shiraz/lasik', keywords: ['لیزیک', 'چشم'] },
+        { id: 'prk', name: 'پی‌آر‌کی', href: '/shiraz/prk', keywords: ['prk', 'پی آر کی'] }
       ];
 
       function inferClinicCategory(clinic) {
@@ -1856,7 +1929,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           breadcrumbCategory.href = inferredCategory.href;
         } else if (breadcrumbCategory) {
           breadcrumbCategory.textContent = 'مراکز درمانی';
-          breadcrumbCategory.href = 'category.html';
+          breadcrumbCategory.href = '/category';
         }
       }
 
@@ -1998,6 +2071,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               setDisplayedClinicPhone(data.phone, toTelHref(data.phone));
             }
           }
+          if (data.listingType || data.listing_type) {
+            clinic.listingType = data.listingType || data.listing_type;
+            applyListingChrome(clinic);
+          }
           if (data.latitude != null || data.longitude != null) {
             clinic.latitude = data.latitude;
             clinic.longitude = data.longitude;
@@ -2027,7 +2104,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             if (data && data.latitude != null && data.longitude != null) {
               clinicLat = Number(data.latitude);
               clinicLng = Number(data.longitude);
-            } else {
+            } else if (!isFreeListing(clinic)) {
               var mapElAfterFetch = document.getElementById('map');
               clinicLat = mapElAfterFetch
                 ? parseFloat(mapElAfterFetch.getAttribute('data-lat'))
@@ -2037,6 +2114,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 : NaN;
             }
             if (!Number.isFinite(clinicLat) || !Number.isFinite(clinicLng)) {
+              if (isFreeListing(clinic)) {
+                var freeLoc = document.getElementById('profile-location');
+                if (freeLoc) freeLoc.hidden = true;
+                return resolveAndShowIntro(data);
+              }
               clinicLat = SHIRAZ_CENTER.latitude;
               clinicLng = SHIRAZ_CENTER.longitude;
             }
@@ -2059,6 +2141,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             return resolveAndShowIntro(data);
           })
           .catch(function () {
+            if (isFreeListing(clinic)) {
+              var freeLocErr = document.getElementById('profile-location');
+              if (freeLocErr) freeLocErr.hidden = true;
+            } else {
             var mapEl = document.getElementById('map');
             var clinicLat = mapEl ? parseFloat(mapEl.getAttribute('data-lat')) : NaN;
             var clinicLng = mapEl ? parseFloat(mapEl.getAttribute('data-lng')) : NaN;
@@ -2067,6 +2153,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               clinicLng = SHIRAZ_CENTER.longitude;
             }
             initLeafletMapWithCoords(clinicLat, clinicLng);
+            }
 
             return resolveAndShowIntro(null);
           })

@@ -1,0 +1,33 @@
+{
+  "id": 130,
+  "slug": "pishbahar-hair-transplant",
+  "listingType": "free",
+  "isVerified": false,
+  "name": "مرکز کاشت مو پیشبهار شیراز",
+  "subtitle": "مرکز کاشت مو پیشبهار به مدیریت ندا پیشبهار (دارای مدرک پیراپزشکی از دانشگاه علوم پزشکی شیراز) در شهر شیراز خدمات کاشت مو، شقیقه، ابرو، ریش و درمان‌های تقویتی شامل هیر فیلر، پی‌آر‌پی (PRP) و انواع مزوتراپی را ارائه می‌دهد.",
+  "city": "شیراز",
+  "address": "شیراز، عفیف‌آباد، خیابان عفیف‌آباد، بین عرفان منش و بلوار ستارخان",
+  "streetAddress": "عفیف‌آباد، بین عرفان منش و بلوار ستارخان",
+  "phone": "09033502289",
+  "whatsapp": "https://wa.me/989033502289",
+  "instagram": "https://instagram.com/kashtemoo_pishbahar",
+  "heroImage": "/assets/images/defaults/clinic-default.webp",
+  "services": [
+    "کاشت مو",
+    "کاشت شقیقه",
+    "کاشت ابرو",
+    "کاشت ریش",
+    "تزریق هیر فیلر",
+    "پی‌آر‌پی (PRP)",
+    "انواع مزوتراپی"
+  ],
+  "hubSlugs": [
+    "hair-transplant",
+    "eyebrow-transplant",
+    "mesotherapy"
+  ],
+  "rating": null,
+  "reviewCount": null,
+  "openingHours": "Mo-Su 08:00-22:30",
+  "openingHoursDisplay": "شنبه تا جمعه، ۸:۰۰ تا ۲۲:۳۰"
+}

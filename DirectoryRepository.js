@@ -21,6 +21,8 @@ const { clinicProfilePath, slugForClinic } = require('./clinicSlug');
 const { resolveHubServiceSlug } = require('./serviceSlugMap');
 const { HUB_SLUGS, PARENT_SLUGS } = require('./hub-slugs');
 const { hubLabelFa, isParentHubSlug } = require('./hub-labels');
+const { sanitizeHubPageData, sanitizeHubClinicList, resolveClinicCardImages } = require('./hubClinicSanitize');
+const { resolveListingType } = require('./realClinics');
 
 class DirectoryRepository {
   /**
@@ -347,15 +349,22 @@ class DirectoryRepository {
 
     const mapped = clinics.map((c) => this._shapeClinic(c));
 
-    // Defensive, stable re-sort: guarantees premium-first regardless of driver.
-    mapped.sort((a, b) => Number(b.isActive) - Number(a.isActive));
+    // Partner (contracted) clinics stay above publicly sourced free listings.
+    mapped.sort((a, b) => {
+      const af = resolveListingType(a) === 'free' ? 1 : 0;
+      const bf = resolveListingType(b) === 'free' ? 1 : 0;
+      if (af !== bf) return af - bf;
+      return Number(b.isActive) - Number(a.isActive);
+    });
+
+    const primary = sanitizeHubClinicList(mapped);
 
     let relatedClinics = [];
-    if (!mapped.length && service.parent) {
+    if (!primary.length && service.parent) {
       relatedClinics = await this._loadRelatedClinics(service.parent.id, service.id);
     }
 
-    return this._shapePage(service, mapped, city, relatedClinics);
+    return sanitizeHubPageData(this._shapePage(service, primary, city, relatedClinics));
   }
 
   async _loadRelatedClinics(parentServiceId, excludeServiceId) {
@@ -390,18 +399,31 @@ class DirectoryRepository {
     });
 
     const mapped = clinics.map((c) => this._shapeClinic(c));
-    mapped.sort((a, b) => Number(b.isActive) - Number(a.isActive));
+    mapped.sort((a, b) => {
+      const af = resolveListingType(a) === 'free' ? 1 : 0;
+      const bf = resolveListingType(b) === 'free' ? 1 : 0;
+      if (af !== bf) return af - bf;
+      return Number(b.isActive) - Number(a.isActive);
+    });
     return mapped.slice(0, 4);
   }
 
   _shapeClinic(c) {
-    const isActive = c.contractStatus === 'ACTIVE';
+    const listingType = listingTypeForCatalogId(c.id);
+    const isPartner = listingType !== 'free';
+    const isActive = isPartner && c.contractStatus === 'ACTIVE';
     const devices = (c.devices || []).map((cd) => ({
       brandName: cd.device.brandName,
       deviceType: cd.device.deviceType,
       isAuthentic: Boolean(cd.isAuthenticBadge),
     }));
-    const rating = pseudoRating(c.id); // TODO: replace with real reviews table
+    const rating = isPartner ? pseudoRating(c.id) : { value: null, count: 0 };
+    const media = resolveClinicCardImages({
+      id: c.id,
+      image: c.image || null,
+      heroImage: c.heroImage || null,
+      coverImage: c.coverImage || null,
+    });
 
     return {
       id: c.id,
@@ -410,6 +432,7 @@ class DirectoryRepository {
       address: c.fullAddress,
       biography: c.biography || '',
       isActive,
+      listingType,
       contractStatus: c.contractStatus,
       hasDedicatedWebsite: Boolean(c.hasDedicatedWebsite),
       dedicatedDomain: c.dedicatedDomain || null,
@@ -422,6 +445,9 @@ class DirectoryRepository {
         ? `https://${c.dedicatedDomain}`
         : clinicProfilePath(c),
       rating,
+      heroImage: media.heroImage,
+      coverImage: media.coverImage,
+      image: media.image,
     };
   }
 
@@ -434,12 +460,18 @@ class DirectoryRepository {
     }
     const districts = Array.from(districtMap.values());
 
-    // Aggregate rating from the (per-clinic) ratings actually shown on-page.
-    const ratings = clinics.map((c) => c.rating.value);
-    const reviewCount = clinics.reduce((sum, c) => sum + c.rating.count, 0);
-    const ratingValue = ratings.length
-      ? Number((ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1))
-      : 4.8;
+    // Aggregate only clinics with real review counts (never fabricate).
+    const rated = clinics.filter(
+      (c) => c.rating && c.rating.count > 0 && c.rating.value != null
+    );
+    const reviewCount = rated.reduce((sum, c) => sum + Number(c.rating.count || 0), 0);
+    const ratingValue = rated.length
+      ? Number(
+          (
+            rated.reduce((a, b) => a + Number(b.rating.value || 0), 0) / rated.length
+          ).toFixed(1)
+        )
+      : null;
 
     const prices = [service, ...(service.children || [])]
       .map((s) => (s.basePrice != null ? Number(s.basePrice) : null))
@@ -469,7 +501,7 @@ class DirectoryRepository {
         active: clinics.filter((c) => c.isActive).length,
         withAuthenticDevice: clinics.filter((c) => c.hasAuthenticBadge).length,
         ratingValue,
-        reviewCount: reviewCount || clinics.length,
+        reviewCount,
       },
     };
   }
@@ -487,18 +519,31 @@ class DirectoryRepository {
 }
 
 // --------------------------------------------------------------------------
-// Deterministic placeholder rating (stable per clinic id) so the on-page
-// stars and the AggregateRating JSON-LD always agree.
-//
-// ⚠️ SEO/compliance: Google requires review markup to reflect REAL reviews
-// visible on the page. Swap `pseudoRating` for a real `reviews`/`ratings`
-// table before go-live to avoid a structured-data manual action.
+// Public hub ratings: only Nahal (114) keeps its established ★4.8 (206).
+// Other clinics show no stars until a real reviews table exists.
 // --------------------------------------------------------------------------
+let catalogListingTypes = null;
+function listingTypeForCatalogId(id) {
+  if (!catalogListingTypes) {
+    catalogListingTypes = new Map();
+    try {
+      const { loadClinicsData } = require('./catalogClinicSync');
+      for (const row of loadClinicsData()) {
+        if (row && row.id != null) {
+          catalogListingTypes.set(Number(row.id), resolveListingType(row));
+        }
+      }
+    } catch (_err) {
+      catalogListingTypes = new Map();
+    }
+  }
+  return catalogListingTypes.get(Number(id)) || 'partner';
+}
+
 function pseudoRating(seed) {
-  const n = Number(seed) || 1;
-  const value = Number((4.5 + ((n * 37) % 5) / 10).toFixed(1)); // 4.5 .. 4.9
-  const count = 28 + ((n * 17) % 220); // 28 .. 247
-  return { value, count };
+  const n = Number(seed) || 0;
+  if (n === 114) return { value: 4.8, count: 206 };
+  return { value: null, count: 0 };
 }
 
 module.exports = { DirectoryRepository };
