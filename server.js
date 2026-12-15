@@ -59,6 +59,9 @@ const {
   PISHBAHAR_NAME,
   NAHAL_ID,
   NAHAL_HAIR_PHONE,
+  NAHAL_RANK_PHRASE,
+  NAHAL_PROFILE_DESCRIPTION,
+  NAHAL_SCHEMA_DESCRIPTION,
 } = require('./realClinics');
 const { GTM_HEAD_HTML, GTM_BODY_HTML } = require('./scripts/gtm-snippets');
 const { formatPersianJalaliDate } = require('./persianDate');
@@ -514,6 +517,7 @@ function openDb() {
   ).run();
   ensurePishbaharProfile(db);
   ensureNahalHairDeptPhone(db);
+  ensureNahalRankIntro(db);
 
   if (typeof ensureSiteSettingsTable === 'function') {
     try {
@@ -538,6 +542,28 @@ function ensureNahalHairDeptPhone(db) {
     NAHAL_HAIR_PHONE,
     NAHAL_ID
   );
+}
+
+function ensureNahalRankIntro(db) {
+  const row = db.prepare('SELECT intro FROM clinic_profiles WHERE clinic_id = ?').get(NAHAL_ID);
+  if (!row) return;
+  let intro = String(row.intro || '')
+    .replace(/به‌گفته این مرکز،\s*/g, '')
+    .replace(/به\s*گفته(?:\s+این\s+مرکز)?،?\s*/g, '');
+  if (!intro.includes('رتبه ۱ بیشترین مراجعه‌کننده')) {
+    const para = `<p class="clinic-intro__rank">${NAHAL_RANK_PHRASE}</p>`;
+    if (intro.includes('clinic-intro__welcome')) {
+      intro = intro.replace(
+        /(<p class="clinic-intro__welcome">[\s\S]*?<\/p>)/,
+        `$1\n\n  ${para}`
+      );
+    } else {
+      intro = `${para}\n${intro}`;
+    }
+  }
+  if (intro !== String(row.intro || '')) {
+    db.prepare('UPDATE clinic_profiles SET intro = ? WHERE clinic_id = ?').run(intro, NAHAL_ID);
+  }
 }
 
 function ensurePishbaharProfile(db) {
@@ -1481,7 +1507,7 @@ const FEATURED_SLOT_DEFAULTS = [
     rank: 1,
     id: NAHAL_FEATURED_ID,
     name: 'کلینیک نهال',
-    tagline: 'کلینیک کاشت مو،پوست،لیزر و زیبایی',
+    tagline: 'کلینیک کاشت مو،پوست،لیزر و زیبایی. ' + NAHAL_RANK_PHRASE,
     image: 'clinics/114/Hero.webp',
     link: '/doctor/nahal-clinic',
     badge: 'ویژه',
@@ -1500,7 +1526,7 @@ function repairFeaturedLinks(db) {
   }
 }
 
-const NAHAL_AD_TITLE = 'کلینیک نهال — کاشت تخصصی مو، ابرو و ریش';
+const NAHAL_AD_TITLE = 'کلینیک نهال — کاشت تخصصی مو، ابرو و ریش. ' + NAHAL_RANK_PHRASE;
 const NAHAL_AD_LINK = '/doctor/nahal-clinic';
 const NAHAL_ADS = [
   {
@@ -2374,8 +2400,7 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
         `مرکز ${clinicId}`;
   const localMods = resolveClinicLocalSeoModifiers(clinic, overlay);
   if (!localMods.city) localMods.city = 'شیراز';
-  const nahalDescription =
-    'آدرس کلینیک نهال شیراز: ستارخان، بین فرعی ۴ و ۶. مسیریابی روی نقشه، راه‌های ارتباطی و درخواست نوبت برای پوست، مو، زیبایی و کاشت مو FIT و میکروگرافت.';
+  const nahalDescription = NAHAL_PROFILE_DESCRIPTION;
   const nahalTitle = 'کلینیک نهال شیراز | ستارخان، بین فرعی ۴ و ۶ | آدرس و نوبت';
   const seo = clinicSeo(name, {
     ...localMods,
@@ -2393,7 +2418,9 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
   const description = isPishbahar ? PISHBAHAR_DESCRIPTION : seo.description;
   const schemaDescription = isPishbahar
     ? PISHBAHAR_DESCRIPTION
-    : introFull || seo.description;
+    : isNahal
+      ? NAHAL_SCHEMA_DESCRIPTION
+      : introFull || seo.description;
 
   const canonical = clinicProfileUrl(clinicId);
   const ogImage = clinicShareImage(clinic, clinicId);

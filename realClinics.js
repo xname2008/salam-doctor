@@ -24,8 +24,13 @@ const PARTNER_LISTING_DISCLOSURE =
 const NAHAL_ID = 114;
 const NAHAL_HAIR_PHONE = '09909916030';
 const NAHAL_TRANSPLANT_CARD_NAME = 'کلینیک تخصصی کاشت مو نهال شیراز';
-const NAHAL_TRANSPLANT_INTRO =
-  'به‌گفته این مرکز، دارای رتبه ۱ بیشترین مراجعه‌کننده کاشت مو و کاشت ابرو بدون جراحی در شیراز.';
+const NAHAL_RANK_PHRASE =
+  'دارای رتبه ۱ بیشترین مراجعه‌کننده کاشت مو و کاشت ابرو بدون جراحی در شیراز.';
+const NAHAL_TRANSPLANT_INTRO = NAHAL_RANK_PHRASE;
+const NAHAL_PROFILE_DESCRIPTION =
+  'آدرس کلینیک نهال شیراز: ستارخان، بین فرعی ۴ و ۶. رتبه ۱ بیشترین مراجعه‌کننده کاشت مو و ابرو بدون جراحی؛ مسیریابی، راه‌های ارتباطی و نوبت پوست و زیبایی.';
+const NAHAL_SCHEMA_DESCRIPTION =
+  'آدرس کلینیک نهال شیراز: ستارخان، بین فرعی ۴ و ۶. دارای رتبه ۱ بیشترین مراجعه‌کننده کاشت مو و کاشت ابرو بدون جراحی در شیراز.';
 const NAHAL_TRANSPLANT_HUBS = new Set([
   'hair-transplant',
   'eyebrow-transplant',
@@ -177,7 +182,10 @@ module.exports = {
   NAHAL_ID,
   NAHAL_HAIR_PHONE,
   NAHAL_TRANSPLANT_CARD_NAME,
+  NAHAL_RANK_PHRASE,
   NAHAL_TRANSPLANT_INTRO,
+  NAHAL_PROFILE_DESCRIPTION,
+  NAHAL_SCHEMA_DESCRIPTION,
   NAHAL_TRANSPLANT_HUBS,
   PISHBAHAR_ID,
   PISHBAHAR_SLUG,
