@@ -300,7 +300,6 @@
             سایر کلینیک‌های معتبر پوست و زیبایی <%= city %>
           </span>
           <h2 id="related-clinics-heading" class="text-xl md:text-2xl font-bold text-slate-900 mb-4">مراکز مرتبط</h2>
-          <p class="mb-4 text-sm leading-relaxed text-slate-600">تیم سلام دکتر مراکز را حضوری بازدید می‌کند و قرارداد می‌بندد. مراکز برای فهرست‌شدن در سایت هزینه می‌پردازند و ترتیب نمایش به‌معنای توصیه یا تایید پزشکی نیست.</p>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             <% relatedClinics.forEach(function(c) { %>
               <%- include('_clinic-card', { c: c, premium: c.isActive }) %>
@@ -377,7 +376,6 @@
 
       <!-- Clinic cards / featured banner (honest framing when thin inventory) -->
       <section aria-labelledby="all-clinics-heading">
-        <p class="mb-4 text-sm leading-relaxed text-slate-600">تیم سلام دکتر مراکز را حضوری بازدید می‌کند و قرارداد می‌بندد. مراکز برای فهرست‌شدن در سایت هزینه می‌پردازند و ترتیب نمایش به‌معنای توصیه یا تایید پزشکی نیست.</p>
         <% if (clinics.length === 1) { %>
           <h2 id="all-clinics-heading" class="sr-only">مرکز منتخب <%= service.name %> در <%= city %></h2>
           <%- include('_featured-clinic-banner', { c: clinics[0], service: service, city: city }) %>
@@ -443,6 +441,8 @@
       </div>
       <a href="tel:+989007000462" class="inline-flex shrink-0 items-center justify-center rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-bold px-6 py-3 transition-colors">تماس فوری</a>
     </aside>
+
+    <p class="mt-10 text-sm leading-relaxed text-slate-500">تیم سلام دکتر مراکز را حضوری بازدید می‌کند و قرارداد می‌بندد. مراکز برای فهرست‌شدن در سایت هزینه می‌پردازند و ترتیب نمایش به‌معنای توصیه یا تایید پزشکی نیست.</p>
   </main>
 
   <footer class="border-t border-slate-200 bg-slate-900 text-slate-300 py-10 mt-4">

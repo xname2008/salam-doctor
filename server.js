@@ -2552,6 +2552,10 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
       'g'
     );
     out = out.replace(legacyHeroRe, nahalHero.replace(/^\//, ''));
+    out = out.replace(
+      '<div class="profile-meta">',
+      `<p class="profile-nahal-rank">${escapeHtmlText(NAHAL_RANK_PHRASE)}</p>\n              <div class="profile-meta">`
+    );
   } else if (isPishbahar) {
     const hero = '/assets/images/defaults/clinic-default.webp';
     const preload =
