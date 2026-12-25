@@ -97,8 +97,10 @@ function defaultClinicProfileFaqs(ctx) {
   ];
 }
 
+const NAHAL_COST_FAQ_QUESTION =
+  'مبلغ نهایی خدمات در کلینیک نهال شیراز چگونه مشخص می‌شود؟';
 const NAHAL_COST_FAQ_ANSWER =
-  'هزینه خدمات در کلینیک نهال به نوع خدمت، روش درمان، تعداد جلسات یا گرافت لازم، تجهیزات مرکز و طرح درمان بستگی دارد. قیمت دقیق را مرکز پس از معاینه، به‌صورت کتبی اعلام می‌کند.';
+  'مبلغ نهایی خدمات در کلینیک نهال به نوع خدمت، روش درمان، تعداد جلسات یا گرافت لازم، تجهیزات مرکز و طرح درمان بستگی دارد. قیمت دقیق را مرکز پس از معاینه، به‌صورت کتبی اعلام می‌کند.';
 
 function isNahalClinic(clinic, ctx) {
   const id = Number(clinic && (clinic.id || clinic.clinic_id));
@@ -113,8 +115,8 @@ function clinicProfileFaqs(clinic, ctx) {
   const faqs = normalized.length ? normalized : defaultClinicProfileFaqs(ctx);
   if (!isNahalClinic(clinic, ctx)) return faqs;
   return faqs.map((qa) => {
-    if (/^هزینه ویزیت و درمان در/.test(qa.question)) {
-      return { question: qa.question, answer: NAHAL_COST_FAQ_ANSWER };
+    if (/^هزینه ویزیت و درمان در/.test(qa.question) || qa.question === NAHAL_COST_FAQ_QUESTION) {
+      return { question: NAHAL_COST_FAQ_QUESTION, answer: NAHAL_COST_FAQ_ANSWER };
     }
     return qa;
   });

@@ -252,7 +252,7 @@ function auditClinicProfiles() {
   for (const clinic of clinics) {
     if (!clinic || clinic.id == null) continue;
     const faqs = Array.isArray(clinic.faqs) ? clinic.faqs : [];
-    const costFaqs = faqs.filter((f) => /هزینه|قیمت/.test(String((f && (f.question || f.q)) || '')));
+    const costFaqs = faqs.filter((f) => /هزینه|قیمت|مبلغ نهایی/.test(String((f && (f.question || f.q)) || '')));
     if (!costFaqs.length) continue;
     for (const faq of costFaqs) {
       const answer = String((faq && (faq.answer || faq.a)) || '');

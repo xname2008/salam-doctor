@@ -21,6 +21,7 @@ const BARE_CANONICAL_ARTICLE_SLUGS = new Set(['*']);
  */
 const SITEMAP_EXCLUDED_ARTICLE_SLUGS = new Set([
   'hair-loss-treatment-comparison',
+  'best-cosmetic-surgery-shiraz',
 ]);
 
 /** Matches any existing static-article <url> block in sitemap.xml. */
