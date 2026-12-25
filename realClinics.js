@@ -7,6 +7,7 @@
  *   114 Nahal — partner (contracted, verified badge, ratings, paid-listing disclosure)
  *   130 Pishbahar — free (publicly sourced; no verified badge, no ratings)
  *   131 Mehran Rezaei — free (publicly sourced; no verified badge, no ratings)
+ *   132 Hesampour — free (publicly sourced; no verified badge, no ratings)
  * Ids 101–113 and 115–129 are retired fixtures.
  */
 
@@ -14,7 +15,7 @@ const PLACEHOLDER_NAME_RE =
   /Sample\s*Clinic|Test\s*Clinic|Dummy|کلینیک\s*نمونه|Shiraz\s*Sample/i;
 
 /** Explicit allowlist — partner and free public profiles. */
-const REAL_CLINIC_IDS = new Set([114, 130, 131]);
+const REAL_CLINIC_IDS = new Set([114, 130, 131, 132]);
 
 const FREE_LISTING_PILL = 'اطلاعات عمومی';
 const FREE_LISTING_DISCLOSURE =
@@ -91,6 +92,36 @@ const MEHRAN_FAQS = [
   },
   {
     question: 'هزینه خدمات در مرکز کاشت مو مهران رضایی شیراز چقدر است؟',
+    answer:
+      'هزینه خدمات به نوع خدمت، روش انجام کار، تعداد گرافت یا جلسات مورد نیاز و ارزیابی اولیه بستگی دارد. قیمت دقیق را مرکز پس از بررسی، به‌صورت کتبی اعلام می‌کند.',
+  },
+];
+
+const HESAMPOUR_ID = 132;
+const HESAMPOUR_SLUG = 'hesampour-hair-transplant';
+const HESAMPOUR_NAME = 'مرکز کاشت مو حسام‌پور شیراز';
+const HESAMPOUR_TITLE =
+  'مرکز کاشت مو حسام‌پور شیراز | عفیف‌آباد | خدمات و تماس';
+const HESAMPOUR_DESCRIPTION =
+  'اطلاعات تماس، محدوده عفیف‌آباد شیراز و فهرست خدمات مرکز کاشت مو حسام‌پور شامل کاشت مو، ابرو، ریش، پی‌آر‌پی (PRP)، مزوتراپی و هیرفیلر در سلام دکتر.';
+const HESAMPOUR_ADDRESS = 'شیراز، عفیف‌آباد';
+const HESAMPOUR_STREET = 'عفیف‌آباد';
+const HESAMPOUR_HOURS = 'ساعات پاسخگویی: ۸:۰۰ تا ۱۳:۰۰ و ۱۶:۰۰ تا ۱۸:۰۰';
+const HESAMPOUR_BIO =
+  'مرکز کاشت مو حسام‌پور در محدوده عفیف‌آباد شیراز، خدمات کاشت موی آقایان و بانوان، کاشت ابرو، کاشت ریش، تزریق پی‌آر‌پی (PRP)، مزوتراپی و هیرفیلر را ارائه می‌دهد.';
+const HESAMPOUR_PHONE = '09177389877';
+const HESAMPOUR_WHATSAPP = 'https://wa.me/989177389877';
+const HESAMPOUR_WEBSITE = 'https://kashtemo-hesampour.com';
+const HESAMPOUR_EMAIL = 'info@kashtemo-hesampour.com';
+const HESAMPOUR_INSTAGRAM = 'https://instagram.com/kashtemo_hesampour';
+const HESAMPOUR_FAQS = [
+  {
+    question: 'در مرکز کاشت مو حسام‌پور شیراز چه خدماتی ارائه می‌شود؟',
+    answer:
+      'بر اساس اطلاعات منتشرشده این مرکز، خدمات شامل کاشت موی آقایان و بانوان، کاشت ابرو، کاشت ریش، تزریق پی‌آر‌پی (PRP)، مزوتراپی و هیرفیلر است.',
+  },
+  {
+    question: 'هزینه خدمات در مرکز کاشت مو حسام‌پور شیراز چقدر است؟',
     answer:
       'هزینه خدمات به نوع خدمت، روش انجام کار، تعداد گرافت یا جلسات مورد نیاز و ارزیابی اولیه بستگی دارد. قیمت دقیق را مرکز پس از بررسی، به‌صورت کتبی اعلام می‌کند.',
   },
@@ -213,6 +244,17 @@ function isMehranClinic(clinicOrId) {
   return toPositiveInt(clinicOrId) === MEHRAN_ID;
 }
 
+function isHesampourClinic(clinicOrId) {
+  if (clinicOrId && typeof clinicOrId === 'object') {
+    const id = toPositiveInt(
+      clinicOrId.id != null ? clinicOrId.id : clinicOrId.clinic_id
+    );
+    const slug = String(clinicOrId.slug || '').trim().toLowerCase();
+    return id === HESAMPOUR_ID || slug === HESAMPOUR_SLUG;
+  }
+  return toPositiveInt(clinicOrId) === HESAMPOUR_ID;
+}
+
 module.exports = {
   REAL_CLINIC_IDS,
   RETIRED_FIXTURE_IDS,
@@ -255,6 +297,21 @@ module.exports = {
   MEHRAN_EMAIL,
   MEHRAN_INSTAGRAM,
   MEHRAN_FAQS,
+  HESAMPOUR_ID,
+  HESAMPOUR_SLUG,
+  HESAMPOUR_NAME,
+  HESAMPOUR_TITLE,
+  HESAMPOUR_DESCRIPTION,
+  HESAMPOUR_ADDRESS,
+  HESAMPOUR_STREET,
+  HESAMPOUR_HOURS,
+  HESAMPOUR_BIO,
+  HESAMPOUR_PHONE,
+  HESAMPOUR_WHATSAPP,
+  HESAMPOUR_WEBSITE,
+  HESAMPOUR_EMAIL,
+  HESAMPOUR_INSTAGRAM,
+  HESAMPOUR_FAQS,
   toPositiveInt,
   clinicDisplayName,
   isRetiredFixtureId,
@@ -265,5 +322,6 @@ module.exports = {
   isFreeListing,
   isPishbaharClinic,
   isMehranClinic,
+  isHesampourClinic,
   applyNahalTransplantHubOverrides,
 };

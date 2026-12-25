@@ -144,6 +144,51 @@ const clinicsData = [
         "answer": "هزینه خدمات به نوع خدمت، روش انجام کار، تعداد گرافت یا جلسات مورد نیاز و ارزیابی اولیه بستگی دارد. قیمت دقیق را مرکز پس از بررسی، به‌صورت کتبی اعلام می‌کند."
       }
     ]
+  },
+  {
+    "id": 132,
+    "slug": "hesampour-hair-transplant",
+    "listingType": "free",
+    "isVerified": false,
+    "name": "مرکز کاشت مو حسام‌پور شیراز",
+    "city": "شیراز",
+    "address": "شیراز، عفیف‌آباد",
+    "streetAddress": "عفیف‌آباد",
+    "phone": "09177389877",
+    "image": "/assets/images/defaults/clinic-default.webp",
+    "heroImage": "/assets/images/defaults/clinic-default.webp",
+    "description": "مرکز کاشت مو حسام‌پور در محدوده عفیف‌آباد شیراز، خدمات کاشت موی آقایان و بانوان، کاشت ابرو، کاشت ریش، تزریق پی‌آر‌پی (PRP)، مزوتراپی و هیرفیلر را ارائه می‌دهد.",
+    "contact_info": {
+      "phone": "09177389877",
+      "whatsapp": "https://wa.me/989177389877",
+      "instagram": "https://instagram.com/kashtemo_hesampour",
+      "website": "https://kashtemo-hesampour.com",
+      "email": "info@kashtemo-hesampour.com"
+    },
+    "services": [
+      { "label": "کاشت مو", "slug": "hair-transplant", "url": "/shiraz/hair-transplant" },
+      { "label": "کاشت مو بانوان", "slug": "women-hair-transplant", "url": "/shiraz/hair-transplant" },
+      { "label": "کاشت ابرو", "slug": "eyebrow-transplant", "url": "/shiraz/eyebrow-transplant" },
+      { "label": "کاشت ریش", "slug": "beard-transplant", "url": "/shiraz/eyebrow-transplant" },
+      { "label": "تزریق پی‌آر‌پی (PRP)", "slug": "prp-hair", "url": "/shiraz/mesotherapy" },
+      { "label": "مزوتراپی", "slug": "mesotherapy", "url": "/shiraz/mesotherapy" },
+      { "label": "هیرفیلر", "slug": "hair-filler", "url": "/shiraz/mesotherapy" }
+    ],
+    "hubSlugs": ["hair-transplant", "eyebrow-transplant", "mesotherapy"],
+    "rating": null,
+    "reviewCount": null,
+    "openingHours": null,
+    "openingHoursDisplay": "ساعات پاسخگویی: ۸:۰۰ تا ۱۳:۰۰ و ۱۶:۰۰ تا ۱۸:۰۰",
+    "faqs": [
+      {
+        "question": "در مرکز کاشت مو حسام‌پور شیراز چه خدماتی ارائه می‌شود؟",
+        "answer": "بر اساس اطلاعات منتشرشده این مرکز، خدمات شامل کاشت موی آقایان و بانوان، کاشت ابرو، کاشت ریش، تزریق پی‌آر‌پی (PRP)، مزوتراپی و هیرفیلر است."
+      },
+      {
+        "question": "هزینه خدمات در مرکز کاشت مو حسام‌پور شیراز چقدر است؟",
+        "answer": "هزینه خدمات به نوع خدمت، روش انجام کار، تعداد گرافت یا جلسات مورد نیاز و ارزیابی اولیه بستگی دارد. قیمت دقیق را مرکز پس از بررسی، به‌صورت کتبی اعلام می‌کند."
+      }
+    ]
   }
 ];
 

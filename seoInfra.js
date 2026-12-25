@@ -1389,6 +1389,7 @@ async function collectSitemapEntries(deps) {
 
   add('/doctor/nahal-clinic', today, '0.6', 'weekly');
   add('/doctor/mehran-rezaei-hair-transplant', today, '0.6', 'weekly');
+  add('/doctor/hesampour-hair-transplant', today, '0.6', 'weekly');
 
   entries.sort((a, b) => a.loc.localeCompare(b.loc));
   return entries;

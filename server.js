@@ -47,6 +47,7 @@ const {
   isFreeListing,
   isPishbaharClinic,
   isMehranClinic,
+  isHesampourClinic,
   FREE_LISTING_DISCLOSURE,
   FREE_LISTING_PILL,
   PISHBAHAR_ID,
@@ -71,6 +72,19 @@ const {
   MEHRAN_WEBSITE,
   MEHRAN_EMAIL,
   MEHRAN_INSTAGRAM,
+  HESAMPOUR_ID,
+  HESAMPOUR_TITLE,
+  HESAMPOUR_DESCRIPTION,
+  HESAMPOUR_ADDRESS,
+  HESAMPOUR_STREET,
+  HESAMPOUR_HOURS,
+  HESAMPOUR_BIO,
+  HESAMPOUR_NAME,
+  HESAMPOUR_PHONE,
+  HESAMPOUR_WHATSAPP,
+  HESAMPOUR_WEBSITE,
+  HESAMPOUR_EMAIL,
+  HESAMPOUR_INSTAGRAM,
   NAHAL_ID,
   NAHAL_HAIR_PHONE,
   NAHAL_RANK_PHRASE,
@@ -531,6 +545,7 @@ function openDb() {
   ).run();
   ensurePishbaharProfile(db);
   ensureMehranProfile(db);
+  ensureHesampourProfile(db);
   ensureNahalHairDeptPhone(db);
   ensureNahalRankIntro(db);
 
@@ -658,6 +673,48 @@ function ensureMehranProfile(db) {
     intro,
     JSON.stringify(contact),
     MEHRAN_ADDRESS,
+    JSON.stringify(services),
+    new Date().toISOString()
+  );
+}
+
+function ensureHesampourProfile(db) {
+  const existing = db
+    .prepare('SELECT clinic_id FROM clinic_profiles WHERE clinic_id = ?')
+    .get(HESAMPOUR_ID);
+  if (existing) {
+    db.prepare('UPDATE clinic_profiles SET address = ? WHERE clinic_id = ?').run(
+      HESAMPOUR_ADDRESS,
+      HESAMPOUR_ID
+    );
+    return;
+  }
+  let catalog = null;
+  try {
+    const { loadClinicsData } = require('./catalogClinicSync');
+    catalog = loadClinicsData().find((c) => c && Number(c.id) === HESAMPOUR_ID) || null;
+  } catch (_err) {
+    catalog = null;
+  }
+  const contact = {
+    phone: HESAMPOUR_PHONE,
+    whatsapp: HESAMPOUR_WHATSAPP,
+    instagram: HESAMPOUR_INSTAGRAM,
+    website: HESAMPOUR_WEBSITE,
+    email: HESAMPOUR_EMAIL,
+    ...((catalog && catalog.contact_info) || {}),
+  };
+  const services = (catalog && catalog.services) || [];
+  const intro = `<p>${HESAMPOUR_BIO}</p>`;
+  db.prepare(
+    `INSERT INTO clinic_profiles (
+      clinic_id, intro, contact_info, address, services_json, listing_type, updated_at
+    ) VALUES (?, ?, ?, ?, ?, 'free', ?)`
+  ).run(
+    HESAMPOUR_ID,
+    intro,
+    JSON.stringify(contact),
+    HESAMPOUR_ADDRESS,
     JSON.stringify(services),
     new Date().toISOString()
   );
@@ -2448,16 +2505,19 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
   const isNahal = numericId === 114 || String(clinic && clinic.slug || '').trim() === 'nahal-clinic';
   const isPishbahar = isPishbaharClinic(clinic || { id: numericId, slug: clinic && clinic.slug });
   const isMehran = isMehranClinic(clinic || { id: numericId, slug: clinic && clinic.slug });
-  const isFree = isPishbahar || isMehran || isFreeListing(clinic) || isFreeListing(overlay);
+  const isHesampour = isHesampourClinic(clinic || { id: numericId, slug: clinic && clinic.slug });
+  const isFree = isPishbahar || isMehran || isHesampour || isFreeListing(clinic) || isFreeListing(overlay);
   const name = isNahal
     ? 'کلینیک نهال'
     : isPishbahar
       ? PISHBAHAR_NAME
       : isMehran
         ? MEHRAN_NAME
-        : trimOrNull(clinic.name) ||
-          trimOrNull(clinic.sliderTitle) ||
-          `مرکز ${clinicId}`;
+        : isHesampour
+          ? HESAMPOUR_NAME
+          : trimOrNull(clinic.name) ||
+            trimOrNull(clinic.sliderTitle) ||
+            `مرکز ${clinicId}`;
   const localMods = resolveClinicLocalSeoModifiers(clinic, overlay);
   if (!localMods.city) localMods.city = 'شیراز';
   const nahalDescription = NAHAL_PROFILE_DESCRIPTION;
@@ -2466,7 +2526,15 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
     ...localMods,
     ...(isNahal ? { description: nahalDescription } : {}),
   });
-  const title = isNahal ? nahalTitle : isPishbahar ? PISHBAHAR_TITLE : isMehran ? MEHRAN_TITLE : seo.title;
+  const title = isNahal
+    ? nahalTitle
+    : isPishbahar
+      ? PISHBAHAR_TITLE
+      : isMehran
+        ? MEHRAN_TITLE
+        : isHesampour
+          ? HESAMPOUR_TITLE
+          : seo.title;
   const ogTitle = title;
   const display = resolveClinicDisplayContact(clinic, overlay);
   const address =
@@ -2475,14 +2543,22 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
     'شیراز';
   const phone = display.phoneRaw || '';
   const introFull = htmlToPlainText(overlay && overlay.intro, 500);
-  const description = isPishbahar ? PISHBAHAR_DESCRIPTION : isMehran ? MEHRAN_DESCRIPTION : seo.description;
+  const description = isPishbahar
+    ? PISHBAHAR_DESCRIPTION
+    : isMehran
+      ? MEHRAN_DESCRIPTION
+      : isHesampour
+        ? HESAMPOUR_DESCRIPTION
+        : seo.description;
   const schemaDescription = isPishbahar
     ? PISHBAHAR_DESCRIPTION
     : isMehran
       ? MEHRAN_DESCRIPTION
-      : isNahal
-        ? NAHAL_SCHEMA_DESCRIPTION
-        : introFull || seo.description;
+      : isHesampour
+        ? HESAMPOUR_DESCRIPTION
+        : isNahal
+          ? NAHAL_SCHEMA_DESCRIPTION
+          : introFull || seo.description;
 
   const canonical = clinicProfileUrl(clinicId);
   const ogImage = clinicShareImage(clinic, clinicId);
@@ -2522,7 +2598,15 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
     name,
     medicalSpecialty,
     address: {
-      street: isPishbahar ? PISHBAHAR_STREET : isMehran ? MEHRAN_STREET : isFree ? null : address,
+      street: isPishbahar
+        ? PISHBAHAR_STREET
+        : isMehran
+          ? MEHRAN_STREET
+          : isHesampour
+            ? HESAMPOUR_STREET
+            : isFree
+              ? null
+              : address,
       city: localMods.city || 'شیراز',
       region: isFree ? null : 'فارس',
       country: 'IR',
@@ -2579,6 +2663,19 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
     delete medicalEntity.openingHours;
     delete medicalEntity.aggregateRating;
   }
+  if (isHesampour && medicalEntity) {
+    medicalEntity.url = canonical;
+    medicalEntity.email = HESAMPOUR_EMAIL;
+    medicalEntity.sameAs = [HESAMPOUR_WEBSITE, HESAMPOUR_INSTAGRAM];
+    if (medicalEntity.address && typeof medicalEntity.address === 'object') {
+      medicalEntity.address.streetAddress = HESAMPOUR_STREET;
+      medicalEntity.address.addressLocality = 'شیراز';
+      medicalEntity.address.addressCountry = 'IR';
+      delete medicalEntity.address.addressRegion;
+    }
+    delete medicalEntity.openingHours;
+    delete medicalEntity.aggregateRating;
+  }
 
   let out = injectHeadSeo(html, {
     title,
@@ -2590,15 +2687,24 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
     jsonLd: [medicalEntity, crumbs.jsonLd, faqSchema].filter(Boolean),
   });
   out = injectProfileBreadcrumb(out, crumbs.html);
-  out = injectProfileH1(out, isPishbahar ? PISHBAHAR_NAME : isMehran ? MEHRAN_NAME : seo.h1);
+  out = injectProfileH1(
+    out,
+    isPishbahar ? PISHBAHAR_NAME : isMehran ? MEHRAN_NAME : isHesampour ? HESAMPOUR_NAME : seo.h1
+  );
   out = injectProfileFaqs(out, faqs);
   out = injectClinicContactPlaceholders(
     out,
     display.phone,
-    isPishbahar ? PISHBAHAR_ADDRESS : isMehran ? MEHRAN_ADDRESS : display.address
+    isPishbahar
+      ? PISHBAHAR_ADDRESS
+      : isMehran
+        ? MEHRAN_ADDRESS
+        : isHesampour
+          ? HESAMPOUR_ADDRESS
+          : display.address
   );
-  if (isPishbahar || isMehran) {
-    const hoursText = isMehran ? MEHRAN_HOURS : PISHBAHAR_HOURS;
+  if (isPishbahar || isMehran || isHesampour) {
+    const hoursText = isHesampour ? HESAMPOUR_HOURS : isMehran ? MEHRAN_HOURS : PISHBAHAR_HOURS;
     const hoursBlock =
       '<p id="clinic-hours">' +
       '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
@@ -2632,9 +2738,9 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
       '<div class="profile-meta">',
       `<p class="profile-nahal-rank">${escapeHtmlText(NAHAL_RANK_PHRASE)}</p>\n              <div class="profile-meta">`
     );
-  } else if (isPishbahar || isMehran) {
+  } else if (isPishbahar || isMehran || isHesampour) {
     const hero = '/assets/images/defaults/clinic-default.webp';
-    const heroName = isMehran ? MEHRAN_NAME : PISHBAHAR_NAME;
+    const heroName = isHesampour ? HESAMPOUR_NAME : isMehran ? MEHRAN_NAME : PISHBAHAR_NAME;
     const preload =
       `<link rel="preload" href="${hero}" as="image" type="image/webp" fetchpriority="high">`;
     out = out.replace(/<!--\s*DYNAMIC_PROFILE_HERO_PRELOAD\s*-->/g, preload);

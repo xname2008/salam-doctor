@@ -892,9 +892,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </nav>
 
-  <script src="/assets/js/clinic-slugs.js?v=20261225a"></script>
+  <script src="/assets/js/clinic-slugs.js?v=20261225b"></script>
   <script src="/assets/js/clinic-profile-url.js?v=20260903t"></script>
-  <script src="data.min.js?v=20261225a" defer></script>
+  <script src="data.min.js?v=20261225b" defer></script>
   <script defer src="assets/js/socket.io.min.js"></script>
   <script src="assets/js/shared.js?v=20260903s" defer></script>
   <script src="assets/js/clinic-galleries.js?v=20261113" defer></script>
@@ -983,10 +983,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         return id === 131 || slug === 'mehran-rezaei-hair-transplant';
       }
 
+      function isHesampour(clinic) {
+        var id = Number(clinic && clinic.id);
+        var slug = String((clinic && clinic.slug) || '').trim();
+        return id === 132 || slug === 'hesampour-hair-transplant';
+      }
+
       var FREE_LISTING_DISCLOSURE = 'اطلاعات این مرکز از منابع عمومی جمع‌آوری شده است. سلام دکتر بازدید حضوری یا قرارداد همکاری با این مرکز ندارد و درج آن به‌معنای تایید یا توصیه پزشکی نیست.';
 
       function applyListingChrome(clinic) {
-        if (!isFreeListing(clinic) && !isPishbahar(clinic) && !isMehran(clinic)) return;
+        if (!isFreeListing(clinic) && !isPishbahar(clinic) && !isMehran(clinic) && !isHesampour(clinic)) return;
         var badge = document.querySelector('.profile-verified-badge, .profile-listing-pill');
         if (badge) {
           badge.className = 'profile-listing-pill';
@@ -1008,6 +1014,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if (isMehran(clinic)) {
           return 'مرکز کاشت مو مهران رضایی شیراز | عفیف‌آباد | خدمات و تماس';
         }
+        if (isHesampour(clinic)) {
+          return 'مرکز کاشت مو حسام‌پور شیراز | عفیف‌آباد | خدمات و تماس';
+        }
         var displayName = clinicDisplayName(clinic);
         return displayName + ' شیراز | پوست، مو و زیبایی | آدرس و نوبت | سلام دکتر';
       }
@@ -1015,6 +1024,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       function clinicLocalSeoHeadline(clinic) {
         if (isPishbahar(clinic)) return 'مرکز کاشت مو پیشبهار شیراز';
         if (isMehran(clinic)) return 'مرکز کاشت مو مهران رضایی شیراز';
+        if (isHesampour(clinic)) return 'مرکز کاشت مو حسام‌پور شیراز';
         return clinicDisplayName(clinic) + ' شیراز | پوست، مو و زیبایی';
       }
 
@@ -1029,6 +1039,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         }
         if (isMehran(clinic)) {
           return 'اطلاعات تماس، محدوده عفیف‌آباد شیراز و فهرست خدمات مرکز کاشت مو مهران رضایی شامل کاشت مو، ابرو، ریش و سبیل، مزوتراپی و پی‌آر‌پی (PRP) در سلام دکتر.';
+        }
+        if (isHesampour(clinic)) {
+          return 'اطلاعات تماس، محدوده عفیف‌آباد شیراز و فهرست خدمات مرکز کاشت مو حسام‌پور شامل کاشت مو، ابرو، ریش، پی‌آر‌پی (PRP)، مزوتراپی و هیرفیلر در سلام دکتر.';
         }
         return null;
       }
