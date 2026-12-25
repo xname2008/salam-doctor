@@ -100,6 +100,50 @@ const clinicsData = [
         "answer": "هزینه خدمات به نوع خدمت، روش انجام کار، تعداد گرافت یا جلسات لازم و ارزیابی اولیه بستگی دارد. قیمت دقیق را مرکز پس از بررسی، به‌صورت کتبی اعلام می‌کند."
       }
     ]
+  },
+  {
+    "id": 131,
+    "slug": "mehran-rezaei-hair-transplant",
+    "listingType": "free",
+    "isVerified": false,
+    "name": "مرکز کاشت مو مهران رضایی شیراز",
+    "city": "شیراز",
+    "address": "شیراز، عفیف‌آباد",
+    "streetAddress": "عفیف‌آباد",
+    "phone": "09169030826",
+    "image": "/assets/images/defaults/clinic-default.webp",
+    "heroImage": "/assets/images/defaults/clinic-default.webp",
+    "description": "مرکز کاشت مو مهران رضایی (دارای مدرک دکترای پرستاری از دانشگاه علوم پزشکی شیراز) در محدوده عفیف‌آباد شیراز، خدمات کاشت مو، کاشت ابرو، کاشت ریش و سبیل، طراحی خط رویش، مزوتراپی و پی‌آر‌پی (PRP) را ارائه می‌دهد.",
+    "contact_info": {
+      "phone": "09169030826",
+      "whatsapp": "https://wa.me/989169030826",
+      "instagram": "https://instagram.com/kashte_moo_mehranrezaei",
+      "website": "https://mr-kasht.com",
+      "email": "info@mr-kasht.com"
+    },
+    "services": [
+      { "label": "کاشت مو", "slug": "hair-transplant", "url": "/shiraz/hair-transplant" },
+      { "label": "کاشت ابرو", "slug": "eyebrow-transplant", "url": "/shiraz/eyebrow-transplant" },
+      { "label": "کاشت ریش و سبیل", "slug": "beard-mustache-transplant", "url": "/shiraz/eyebrow-transplant" },
+      { "label": "طراحی خط رویش", "slug": "hairline-design", "url": "/shiraz/hair-transplant" },
+      { "label": "مزوتراپی مو", "slug": "mesotherapy", "url": "/shiraz/mesotherapy" },
+      { "label": "پی‌آر‌پی (PRP)", "slug": "prp-hair", "url": "/shiraz/mesotherapy" }
+    ],
+    "hubSlugs": ["hair-transplant", "eyebrow-transplant", "mesotherapy"],
+    "rating": null,
+    "reviewCount": null,
+    "openingHours": null,
+    "openingHoursDisplay": "ساعات کاری: ۸:۰۰ تا ۱۹:۰۰ (پاسخگویی: ۱۴:۰۰ تا ۲۱:۰۰)",
+    "faqs": [
+      {
+        "question": "در مرکز کاشت مو مهران رضایی شیراز چه خدماتی ارائه می‌شود؟",
+        "answer": "بر اساس اطلاعات منتشرشده این مرکز، خدمات شامل کاشت مو، طراحی خط رویش، کاشت ابرو، کاشت ریش و سبیل، مزوتراپی مو و تزریق پی‌آر‌پی (PRP) است."
+      },
+      {
+        "question": "هزینه خدمات در مرکز کاشت مو مهران رضایی شیراز چقدر است؟",
+        "answer": "هزینه خدمات به نوع خدمت، روش انجام کار، تعداد گرافت یا جلسات مورد نیاز و ارزیابی اولیه بستگی دارد. قیمت دقیق را مرکز پس از بررسی، به‌صورت کتبی اعلام می‌کند."
+      }
+    ]
   }
 ];
 

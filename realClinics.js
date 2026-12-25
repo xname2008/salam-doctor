@@ -6,6 +6,7 @@
  * Allowlisted public profiles:
  *   114 Nahal — partner (contracted, verified badge, ratings, paid-listing disclosure)
  *   130 Pishbahar — free (publicly sourced; no verified badge, no ratings)
+ *   131 Mehran Rezaei — free (publicly sourced; no verified badge, no ratings)
  * Ids 101–113 and 115–129 are retired fixtures.
  */
 
@@ -13,7 +14,7 @@ const PLACEHOLDER_NAME_RE =
   /Sample\s*Clinic|Test\s*Clinic|Dummy|کلینیک\s*نمونه|Shiraz\s*Sample/i;
 
 /** Explicit allowlist — partner and free public profiles. */
-const REAL_CLINIC_IDS = new Set([114, 130]);
+const REAL_CLINIC_IDS = new Set([114, 130, 131]);
 
 const FREE_LISTING_PILL = 'اطلاعات عمومی';
 const FREE_LISTING_DISCLOSURE =
@@ -62,6 +63,36 @@ const PISHBAHAR_FAQS = [
     question: 'هزینه خدمات در مرکز کاشت مو پیشبهار شیراز چقدر است؟',
     answer:
       'هزینه خدمات به نوع خدمت، روش انجام کار، تعداد گرافت یا جلسات لازم و ارزیابی اولیه بستگی دارد. قیمت دقیق را مرکز پس از بررسی، به‌صورت کتبی اعلام می‌کند.',
+  },
+];
+
+const MEHRAN_ID = 131;
+const MEHRAN_SLUG = 'mehran-rezaei-hair-transplant';
+const MEHRAN_NAME = 'مرکز کاشت مو مهران رضایی شیراز';
+const MEHRAN_TITLE =
+  'مرکز کاشت مو مهران رضایی شیراز | عفیف‌آباد | خدمات و تماس';
+const MEHRAN_DESCRIPTION =
+  'اطلاعات تماس، محدوده عفیف‌آباد شیراز و فهرست خدمات مرکز کاشت مو مهران رضایی شامل کاشت مو، ابرو، ریش و سبیل، مزوتراپی و پی‌آر‌پی (PRP) در سلام دکتر.';
+const MEHRAN_ADDRESS = 'شیراز، عفیف‌آباد';
+const MEHRAN_STREET = 'عفیف‌آباد';
+const MEHRAN_HOURS = 'ساعات کاری: ۸:۰۰ تا ۱۹:۰۰ (پاسخگویی: ۱۴:۰۰ تا ۲۱:۰۰)';
+const MEHRAN_BIO =
+  'مرکز کاشت مو مهران رضایی (دارای مدرک دکترای پرستاری از دانشگاه علوم پزشکی شیراز) در محدوده عفیف‌آباد شیراز، خدمات کاشت مو، کاشت ابرو، کاشت ریش و سبیل، طراحی خط رویش، مزوتراپی و پی‌آر‌پی (PRP) را ارائه می‌دهد.';
+const MEHRAN_PHONE = '09169030826';
+const MEHRAN_WHATSAPP = 'https://wa.me/989169030826';
+const MEHRAN_WEBSITE = 'https://mr-kasht.com';
+const MEHRAN_EMAIL = 'info@mr-kasht.com';
+const MEHRAN_INSTAGRAM = 'https://instagram.com/kashte_moo_mehranrezaei';
+const MEHRAN_FAQS = [
+  {
+    question: 'در مرکز کاشت مو مهران رضایی شیراز چه خدماتی ارائه می‌شود؟',
+    answer:
+      'بر اساس اطلاعات منتشرشده این مرکز، خدمات شامل کاشت مو، طراحی خط رویش، کاشت ابرو، کاشت ریش و سبیل، مزوتراپی مو و تزریق پی‌آر‌پی (PRP) است.',
+  },
+  {
+    question: 'هزینه خدمات در مرکز کاشت مو مهران رضایی شیراز چقدر است؟',
+    answer:
+      'هزینه خدمات به نوع خدمت، روش انجام کار، تعداد گرافت یا جلسات مورد نیاز و ارزیابی اولیه بستگی دارد. قیمت دقیق را مرکز پس از بررسی، به‌صورت کتبی اعلام می‌کند.',
   },
 ];
 
@@ -171,6 +202,17 @@ function isPishbaharClinic(clinicOrId) {
   return toPositiveInt(clinicOrId) === PISHBAHAR_ID;
 }
 
+function isMehranClinic(clinicOrId) {
+  if (clinicOrId && typeof clinicOrId === 'object') {
+    const id = toPositiveInt(
+      clinicOrId.id != null ? clinicOrId.id : clinicOrId.clinic_id
+    );
+    const slug = String(clinicOrId.slug || '').trim().toLowerCase();
+    return id === MEHRAN_ID || slug === MEHRAN_SLUG;
+  }
+  return toPositiveInt(clinicOrId) === MEHRAN_ID;
+}
+
 module.exports = {
   REAL_CLINIC_IDS,
   RETIRED_FIXTURE_IDS,
@@ -198,6 +240,21 @@ module.exports = {
   PISHBAHAR_OPENING_HOURS,
   PISHBAHAR_BIO,
   PISHBAHAR_FAQS,
+  MEHRAN_ID,
+  MEHRAN_SLUG,
+  MEHRAN_NAME,
+  MEHRAN_TITLE,
+  MEHRAN_DESCRIPTION,
+  MEHRAN_ADDRESS,
+  MEHRAN_STREET,
+  MEHRAN_HOURS,
+  MEHRAN_BIO,
+  MEHRAN_PHONE,
+  MEHRAN_WHATSAPP,
+  MEHRAN_WEBSITE,
+  MEHRAN_EMAIL,
+  MEHRAN_INSTAGRAM,
+  MEHRAN_FAQS,
   toPositiveInt,
   clinicDisplayName,
   isRetiredFixtureId,
@@ -207,5 +264,6 @@ module.exports = {
   resolveListingType,
   isFreeListing,
   isPishbaharClinic,
+  isMehranClinic,
   applyNahalTransplantHubOverrides,
 };

@@ -98,7 +98,7 @@
   </url>
   <url>
     <loc>https://salam-doctor.com/shiraz/eyebrow-transplant</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -128,7 +128,7 @@
   </url>
   <url>
     <loc>https://salam-doctor.com/shiraz/hair-transplant</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -194,7 +194,7 @@
   </url>
   <url>
     <loc>https://salam-doctor.com/shiraz/mesotherapy</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -267,6 +267,12 @@
   <url>
     <loc>https://salam-doctor.com/doctor/nahal-clinic</loc>
     <lastmod>2026-11-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://salam-doctor.com/doctor/mehran-rezaei-hair-transplant</loc>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>

@@ -892,9 +892,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </nav>
 
-  <script src="/assets/js/clinic-slugs.js?v=20261205a"></script>
+  <script src="/assets/js/clinic-slugs.js?v=20261225a"></script>
   <script src="/assets/js/clinic-profile-url.js?v=20260903t"></script>
-  <script src="data.min.js?v=20261205c" defer></script>
+  <script src="data.min.js?v=20261225a" defer></script>
   <script defer src="assets/js/socket.io.min.js"></script>
   <script src="assets/js/shared.js?v=20260903s" defer></script>
   <script src="assets/js/clinic-galleries.js?v=20261113" defer></script>
@@ -977,10 +977,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         return id === 130 || slug === 'pishbahar-hair-transplant';
       }
 
+      function isMehran(clinic) {
+        var id = Number(clinic && clinic.id);
+        var slug = String((clinic && clinic.slug) || '').trim();
+        return id === 131 || slug === 'mehran-rezaei-hair-transplant';
+      }
+
       var FREE_LISTING_DISCLOSURE = 'اطلاعات این مرکز از منابع عمومی جمع‌آوری شده است. سلام دکتر بازدید حضوری یا قرارداد همکاری با این مرکز ندارد و درج آن به‌معنای تایید یا توصیه پزشکی نیست.';
 
       function applyListingChrome(clinic) {
-        if (!isFreeListing(clinic) && !isPishbahar(clinic)) return;
+        if (!isFreeListing(clinic) && !isPishbahar(clinic) && !isMehran(clinic)) return;
         var badge = document.querySelector('.profile-verified-badge, .profile-listing-pill');
         if (badge) {
           badge.className = 'profile-listing-pill';
@@ -999,12 +1005,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if (isPishbahar(clinic)) {
           return 'مرکز کاشت مو پیشبهار شیراز | عفیف‌آباد | خدمات و تماس';
         }
+        if (isMehran(clinic)) {
+          return 'مرکز کاشت مو مهران رضایی شیراز | عفیف‌آباد | خدمات و تماس';
+        }
         var displayName = clinicDisplayName(clinic);
         return displayName + ' شیراز | پوست، مو و زیبایی | آدرس و نوبت | سلام دکتر';
       }
 
       function clinicLocalSeoHeadline(clinic) {
         if (isPishbahar(clinic)) return 'مرکز کاشت مو پیشبهار شیراز';
+        if (isMehran(clinic)) return 'مرکز کاشت مو مهران رضایی شیراز';
         return clinicDisplayName(clinic) + ' شیراز | پوست، مو و زیبایی';
       }
 
@@ -1016,6 +1026,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         }
         if (isPishbahar(clinic)) {
           return 'آدرس مرکز کاشت مو پیشبهار شیراز: عفیف‌آباد، بین عرفان منش و ستارخان. اطلاعات تماس، ساعات کاری و فهرست خدمات کاشت مو، شقیقه، ابرو، ریش، PRP و مزوتراپی.';
+        }
+        if (isMehran(clinic)) {
+          return 'اطلاعات تماس، محدوده عفیف‌آباد شیراز و فهرست خدمات مرکز کاشت مو مهران رضایی شامل کاشت مو، ابرو، ریش و سبیل، مزوتراپی و پی‌آر‌پی (PRP) در سلام دکتر.';
         }
         return null;
       }
@@ -1116,6 +1129,41 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         const displayPhone = contact.phone || CONTACT_FALLBACK;
         setDisplayedClinicPhone(displayPhone, contact.phone ? toTelHref(contact.phone) : null);
       }
+
+      (function renderClinicHoursAndPublicLinks(clinic) {
+        var hours = String((clinic && clinic.openingHoursDisplay) || '').trim();
+        var phoneEl = document.getElementById('clinic-phone');
+        if (hours && phoneEl && !document.getElementById('clinic-hours')) {
+          var hoursEl = document.createElement('p');
+          hoursEl.id = 'clinic-hours';
+          hoursEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span></span>';
+          hoursEl.querySelector('span').textContent = hours;
+          phoneEl.insertAdjacentElement('afterend', hoursEl);
+        }
+        var contact = (clinic && clinic.contact_info) || {};
+        var website = String(contact.website || clinic.website || '').trim();
+        var email = String(contact.email || clinic.email || '').trim();
+        var meta = document.querySelector('.profile-meta');
+        if (!meta || (!website && !email) || document.getElementById('clinic-public-links')) return;
+        var box = document.createElement('p');
+        box.id = 'clinic-public-links';
+        if (website) {
+          var a = document.createElement('a');
+          a.href = website;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = website.replace(/^https?:\/\//, '');
+          box.appendChild(a);
+        }
+        if (email) {
+          if (website) box.appendChild(document.createTextNode(' · '));
+          var mail = document.createElement('a');
+          mail.href = 'mailto:' + email;
+          mail.textContent = email;
+          box.appendChild(mail);
+        }
+        meta.appendChild(box);
+      })(clinic);
 
       if (clinicCall || clinicAppointment) {
         const contact = (typeof getClinicContactInfo === 'function')

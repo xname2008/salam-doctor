@@ -124,6 +124,7 @@ const FA_BRAND_MAP = {
 const MANUAL_BY_ID = {
   114: { englishName: 'Nahal Clinic', slug: 'nahal-clinic' },
   130: { englishName: 'Pishbahar Hair Transplant', slug: 'pishbahar-hair-transplant' },
+  131: { englishName: 'Mehran Rezaei Hair Transplant', slug: 'mehran-rezaei-hair-transplant' },
 };
 
 const FA_TO_LATIN = {
