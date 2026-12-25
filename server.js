@@ -2460,6 +2460,54 @@ function injectClinicContactPlaceholders(html, phoneDisplay, addressDisplay) {
     .replace(/<!--\s*DYNAMIC_CLINIC_ADDRESS\s*-->/g, escapeHtmlText(addressDisplay));
 }
 
+function activateProfileActionLink(html, id, href) {
+  if (!href) return String(html || '');
+  const re = new RegExp('(<a\\b[^>]*\\bid=["\']' + id + '["\'][^>]*>)', 'i');
+  return String(html || '').replace(re, (tag) => {
+    let next = tag.replace(/\s+hidden\b/i, '');
+    if (/\bhref\s*=/.test(next)) {
+      next = next.replace(/\bhref\s*=\s*(["'])[^"']*\1/i, `href="${escapeHtmlAttr(href)}"`);
+    } else {
+      next = next.replace(/<a\b/i, `<a href="${escapeHtmlAttr(href)}"`);
+    }
+    return next;
+  });
+}
+
+function injectHesampourPublicContacts(html) {
+  let out = String(html || '');
+  const telHref = clinicTelHref(HESAMPOUR_PHONE);
+  out = out.replace(
+    /(<nav\b[^>]*\bid=["']profile-action-bar["'][^>]*\bdata-empty=["'])true(["'])/i,
+    '$1false$2'
+  );
+  out = activateProfileActionLink(out, 'action-phone', telHref);
+  out = activateProfileActionLink(out, 'action-whatsapp', HESAMPOUR_WHATSAPP);
+  out = activateProfileActionLink(out, 'action-instagram', HESAMPOUR_INSTAGRAM);
+  out = out.replace(
+    /(<a\b[^>]*\bid=["']mobile-clinic-whatsapp["'][^>]*>)/i,
+    (tag) =>
+      tag
+        .replace(/\s+hidden\b/i, '')
+        .replace(/\bhref\s*=\s*(["'])[^"']*\1/i, `href="${escapeHtmlAttr(HESAMPOUR_WHATSAPP)}"`)
+  );
+  if (!/id=["']clinic-public-links["']/.test(out)) {
+    const siteLabel = HESAMPOUR_WEBSITE.replace(/^https?:\/\//, '');
+    const links =
+      '<p id="clinic-public-links">' +
+      `<a href="${escapeHtmlAttr(HESAMPOUR_WEBSITE)}" target="_blank" rel="noopener noreferrer">${escapeHtmlText(siteLabel)}</a>` +
+      ' · ' +
+      `<a href="mailto:${escapeHtmlAttr(HESAMPOUR_EMAIL)}">${escapeHtmlText(HESAMPOUR_EMAIL)}</a>` +
+      '</p>';
+    if (/id=["']clinic-hours["']/.test(out)) {
+      out = out.replace(/(<p id="clinic-hours">[\s\S]*?<\/p>)/, `$1\n                ${links}`);
+    } else {
+      out = out.replace(/(<p id="clinic-phone">[\s\S]*?<\/p>)/, `$1\n                ${links}`);
+    }
+  }
+  return out;
+}
+
 function injectProfileFaqs(html, faqs) {
   const markup = faqAccordionHtml(faqs, { idPrefix: 'profile-faq' });
   return String(html || '').replace(/<!--\s*DYNAMIC_PROFILE_FAQS\s*-->/g, markup);
@@ -2787,6 +2835,9 @@ function injectProfileMeta(html, clinic, clinicId, overlay) {
       out = out.replace('data-lat="29.5918"', 'data-lat=""');
       out = out.replace('data-lng="52.5837"', 'data-lng=""');
     }
+  }
+  if (isHesampour) {
+    out = injectHesampourPublicContacts(out);
   }
   if (isNahal) {
     out = injectNahalDepartmentPhones(out, overlay);
@@ -4625,6 +4676,21 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
+      // Legacy mole hub → KEEP /shiraz/mole-removal (one-hop, incl. trailing slash)
+      if (rawPathOnly === '/shiraz/mole' || rawPathOnly === '/shiraz/mole/') {
+        sendPermanentRedirect(res, '/shiraz/mole-removal' + qs, method);
+        return;
+      }
+
+      // Legacy RF Virtue / Endolift service landing → skin-rejuvenation KEEP
+      if (
+        rawPathOnly === '/services/rf-virtue-endolift' ||
+        rawPathOnly === '/services/rf-virtue-endolift/'
+      ) {
+        sendPermanentRedirect(res, '/shiraz/skin-rejuvenation' + qs, method);
+        return;
+      }
+
       // Alias: rejuvenation → skin-rejuvenation (one-hop)
       if (
         rawPathOnly === '/shiraz/rejuvenation' ||
@@ -4896,6 +4962,8 @@ const server = http.createServer(async (req, res) => {
         '/services/فتوتراپی': '/shiraz/light-therapy',
         '/services/برداشتن-خال': '/shiraz/mole-removal',
         '/services/برداشت-خال-و': '/shiraz/mole-removal',
+        '/shiraz/mole': '/shiraz/mole-removal',
+        '/services/rf-virtue-endolift': '/shiraz/skin-rejuvenation',
         '/services/فیشیال': '/shiraz/facial',
         '/services/فیشیال-و-پاکسازی-پوست': '/shiraz/facial',
         '/services/برطرف-کردن-منافذ-باز-پوست': '/shiraz/pore-treatment',

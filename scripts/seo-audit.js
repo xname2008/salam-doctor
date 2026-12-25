@@ -233,10 +233,48 @@ function auditArticles() {
   }
 }
 
+function loadCatalogClinics() {
+  const mod = require(path.join(ROOT, 'data.js'));
+  if (Array.isArray(mod)) return mod;
+  throw new Error('data.js did not export clinic catalog');
+}
+
+function auditClinicProfiles() {
+  const clinics = loadCatalogClinics();
+  const requiredClose = 'پس از معاینه، به‌صورت کتبی اعلام می‌کند';
+  const xml = read('sitemap.xml');
+  if (/\/services\/rf-virtue-endolift(?:\/|<)/.test(xml) || /salam-doctor\.com\/shiraz\/mole(?:\/|<)/.test(xml)) {
+    fail('sitemap.xml still lists a redirected legacy route');
+  } else {
+    pass('sitemap.xml omits /shiraz/mole and /services/rf-virtue-endolift');
+  }
+
+  for (const clinic of clinics) {
+    if (!clinic || clinic.id == null) continue;
+    const faqs = Array.isArray(clinic.faqs) ? clinic.faqs : [];
+    const costFaqs = faqs.filter((f) => /هزینه|قیمت/.test(String((f && (f.question || f.q)) || '')));
+    if (!costFaqs.length) continue;
+    for (const faq of costFaqs) {
+      const answer = String((faq && (faq.answer || faq.a)) || '');
+      const id = clinic.id;
+      if (answer.includes('پس از بررسی')) {
+        fail(`clinic ${id} cost FAQ still uses پس از بررسی`);
+      } else if (!answer.includes(requiredClose)) {
+        fail(`clinic ${id} cost FAQ missing «${requiredClose}»`);
+      } else if (/هزینه/.test(answer)) {
+        fail(`clinic ${id} cost FAQ answer still contains هزینه`);
+      } else {
+        pass(`clinic ${id} cost FAQ uses معاینه closing`);
+      }
+    }
+  }
+}
+
 function main() {
   console.log('=== seo-audit ===');
   auditSitemaps();
   auditHubs();
+  auditClinicProfiles();
   auditArticles();
   console.log('');
   if (failures) {

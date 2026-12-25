@@ -166,7 +166,7 @@ function resolveHubServiceSlug(raw) {
 /**
  * Service landings permanently consolidated onto /shiraz/* hubs.
  * Excluded from dynamic /services sitemap (canonical is the hub URL).
- * rf-virtue-endolift intentionally omitted (light-therapy → /shiraz KEEP).
+ * rf-virtue-endolift consolidates to /shiraz/skin-rejuvenation (one hop).
  * qswitch consolidates to /shiraz/qswitch (one hop).
  */
 const SERVICES_REDIRECTED_TO_HUB = new Set([
@@ -182,6 +182,7 @@ const SERVICES_REDIRECTED_TO_HUB = new Set([
   'deka-laser',
   'light-therapy',
   'qswitch',
+  'rf-virtue-endolift',
 ]);
 
 function serviceHubCanonicalPath(slug) {
@@ -198,6 +199,7 @@ function serviceHubCanonicalPath(slug) {
     'deka-laser': '/shiraz/laser-hair-removal',
     'light-therapy': '/shiraz/light-therapy',
     qswitch: '/shiraz/qswitch',
+    'rf-virtue-endolift': '/shiraz/skin-rejuvenation',
   };
   return map[slug] || null;
 }
