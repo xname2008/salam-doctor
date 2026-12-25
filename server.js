@@ -103,6 +103,7 @@ const {
 const {
   scanArticleCatalog,
   writeGeneratedCatalogJs,
+  CATALOG_EXCLUDED_ARTICLE_SLUGS,
 } = require('./articleCatalog');
 
 const ARTICLES_DIR = path.join(__dirname, 'articles');
@@ -370,7 +371,7 @@ const FOOTER_HTML = `<footer>
         <h4>مقالات جدید</h4>
         <div class="footer-links">
           <a href="/articles/laser-hair-removal-comparison">مقایسه لیزر کاندلا و الکساندرایت</a>
-          <a href="/articles/fit-hair-transplant-cost">هزینه و مراقبت کاشت مو FIT</a>
+          <a href="/articles/fit-hair-transplant-cost">راهنما و مراقبت کاشت مو FIT</a>
           <a href="/articles">همه مقالات</a>
         </div>
       </div>
@@ -3848,18 +3849,20 @@ function handleGetPublishedArticles(res) {
       WHERE status = 'published'
       ORDER BY published_at DESC
     `).all();
-    const staticRows = listStaticArticles(ARTICLES_DIR).map((row) => ({
-      id: row.id,
-      slug: row.slug,
-      title: row.title,
-      summary: row.summary,
-      cover_image: row.cover_image,
-      category: row.category,
-      author: row.author,
-      published_at: row.published_at,
-      url: row.url,
-      source: 'static',
-    }));
+    const staticRows = listStaticArticles(ARTICLES_DIR)
+      .filter((row) => !CATALOG_EXCLUDED_ARTICLE_SLUGS.has(row.slug))
+      .map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        summary: row.summary,
+        cover_image: row.cover_image,
+        category: row.category,
+        author: row.author,
+        published_at: row.published_at,
+        url: row.url,
+        source: 'static',
+      }));
     const seen = new Set();
     const merged = [];
     staticRows.forEach((row) => {
@@ -4694,6 +4697,15 @@ const server = http.createServer(async (req, res) => {
       // Legacy mole hub → KEEP /shiraz/mole-removal (one-hop, incl. trailing slash)
       if (rawPathOnly === '/shiraz/mole' || rawPathOnly === '/shiraz/mole/') {
         sendPermanentRedirect(res, '/shiraz/mole-removal' + qs, method);
+        return;
+      }
+
+      // Orphan RF Virtue hub → skin-rejuvenation KEEP (one-hop, incl. trailing slash)
+      if (
+        rawPathOnly === '/shiraz/rf-virtue-endolift' ||
+        rawPathOnly === '/shiraz/rf-virtue-endolift/'
+      ) {
+        sendPermanentRedirect(res, '/shiraz/skin-rejuvenation' + qs, method);
         return;
       }
 

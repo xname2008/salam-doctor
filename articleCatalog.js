@@ -194,7 +194,10 @@ function syncArticleDatesInHtml(html, isoDate, jalaliLabel) {
  * Scan articles directory, optionally write synced HTML, return catalog entries sorted newest-first.
  */
 /** 301 losers — never surface in the browser catalog even if the HTML returns. */
-const CATALOG_EXCLUDED_ARTICLE_SLUGS = new Set(['hair-loss-treatment-comparison']);
+const CATALOG_EXCLUDED_ARTICLE_SLUGS = new Set([
+  'hair-loss-treatment-comparison',
+  'best-cosmetic-surgery-shiraz',
+]);
 
 function scanArticleCatalog(articlesDir, opts = {}) {
   const syncHtml = opts.syncHtml !== false;

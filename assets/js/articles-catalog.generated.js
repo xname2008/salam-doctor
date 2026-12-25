@@ -5,16 +5,6 @@
 (function (root) {
   root.ARTICLES_CATALOG = [
   {
-    "slug": "best-cosmetic-surgery-shiraz",
-    "title": "انتخاب بهترین مرکز جراحی زیبایی و پیکرتراشی در شیراز: معیارها، ایمنی و سوالات مشاوره",
-    "summary": "پیش از انتخاب کلینیک یا جراح زیبایی و پیکرتراشی در شیراز چه مواردی را بررسی کنیم؟ استعلام نظام پزشکی، مجوز مرکز جراحی، ایمنی بیهوشی، نشانه‌های هشدار و سوالات مشاوره.",
-    "category": "جراحی زیبایی",
-    "cover_image": "assets/images/articles/best-cosmetic-surgery-shiraz.webp",
-    "url": "/articles/best-cosmetic-surgery-shiraz",
-    "datePublished": "2026-12-25",
-    "jalaliLabel": "۴ دی ۱۴۰۵"
-  },
-  {
     "slug": "best-mesotherapy-clinic-shiraz",
     "title": "انتخاب بهترین مرکز مزوتراپی و PRP در شیراز: معیارها، اصالت کوکتل و سوالات مشاوره",
     "summary": "پیش از انجام مزوتراپی یا PRP مو و پوست در شیراز چه چیزهایی را بررسی کنیم؟ استعلام پزشک، اصالت کوکتل و کیت استاندارد، نشانه‌های هشدار و سوالات مشاوره.",
