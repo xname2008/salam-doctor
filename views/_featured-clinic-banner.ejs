@@ -121,7 +121,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <% if (c.phone) { %>
-          <a href="tel:<%= String(c.phone).replace(/[^\d+]/g, '') %>" class="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-sky-300 hover:text-sky-700" dir="ltr">
+          <a href="<%= c.phoneTel || ('tel:' + String(c.phone).replace(/[^\d+]/g, '')) %>" class="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-sky-300 hover:text-sky-700" dir="ltr">
             <%= c.phone %>
           </a>
         <% } %>

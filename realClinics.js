@@ -25,7 +25,11 @@ const PARTNER_LISTING_DISCLOSURE =
 
 const NAHAL_ID = 114;
 const NAHAL_HAIR_PHONE = '09909916030';
-const NAHAL_TRANSPLANT_CARD_NAME = 'کلینیک تخصصی کاشت مو نهال شیراز';
+const NAHAL_HAIR_WHATSAPP = 'https://wa.me/989909916030';
+const NAHAL_DERM_PHONE = '09909916033';
+const NAHAL_DERM_TEL = 'tel:+989909916033';
+const NAHAL_TRANSPLANT_CARD_NAME = 'کلینیک تخصصی کاشت مو و زیبایی نهال شیراز';
+const NAHAL_EYEBROW_PROFILE_URL = '/doctor/nahal-clinic#eyebrow-transplant';
 const NAHAL_RANK_PHRASE =
   'دارای رتبه ۱ بیشترین مراجعه‌کننده کاشت مو و کاشت ابرو بدون جراحی در شیراز.';
 const NAHAL_TRANSPLANT_INTRO = NAHAL_RANK_PHRASE;
@@ -218,6 +222,26 @@ function applyNahalTransplantHubOverrides(data, hubSlug) {
     clinic.name = NAHAL_TRANSPLANT_CARD_NAME;
     clinic.phone = NAHAL_HAIR_PHONE;
     clinic.hubIntro = NAHAL_TRANSPLANT_INTRO;
+    if (key === 'eyebrow-transplant') {
+      clinic.profileUrl = NAHAL_EYEBROW_PROFILE_URL;
+      clinic.link = NAHAL_EYEBROW_PROFILE_URL;
+    }
+  }
+  return data;
+}
+
+function applyNahalDermatologyHubOverrides(data, hubSlug) {
+  const key = String(hubSlug || '')
+    .trim()
+    .toLowerCase();
+  if (key !== 'dermatology' || !data || !Array.isArray(data.clinics)) {
+    return data;
+  }
+  for (const clinic of data.clinics) {
+    if (!clinic || Number(clinic.id) !== NAHAL_ID) continue;
+    clinic.phone = NAHAL_DERM_PHONE;
+    clinic.phoneTel = NAHAL_DERM_TEL;
+    clinic.showHubPhone = true;
   }
   return data;
 }
@@ -265,7 +289,11 @@ module.exports = {
   PARTNER_LISTING_DISCLOSURE,
   NAHAL_ID,
   NAHAL_HAIR_PHONE,
+  NAHAL_HAIR_WHATSAPP,
+  NAHAL_DERM_PHONE,
+  NAHAL_DERM_TEL,
   NAHAL_TRANSPLANT_CARD_NAME,
+  NAHAL_EYEBROW_PROFILE_URL,
   NAHAL_RANK_PHRASE,
   NAHAL_TRANSPLANT_INTRO,
   NAHAL_PROFILE_DESCRIPTION,
@@ -324,4 +352,5 @@ module.exports = {
   isMehranClinic,
   isHesampourClinic,
   applyNahalTransplantHubOverrides,
+  applyNahalDermatologyHubOverrides,
 };

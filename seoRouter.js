@@ -13,7 +13,11 @@ const path = require('path');
 const fs = require('fs');
 const express = require('express');
 const { DirectoryRepository } = require('./DirectoryRepository');
-const { resolveListingType, applyNahalTransplantHubOverrides } = require('./realClinics');
+const {
+  resolveListingType,
+  applyNahalTransplantHubOverrides,
+  applyNahalDermatologyHubOverrides,
+} = require('./realClinics');
 const { buildLocalHubSeo, buildCityHubSeo, hubListedClinicCount, HUB_LIST_MIN_CLINICS } = require('./seoInfra');
 const { HUB_SLUGS } = require('./hub-slugs');
 const { hubLabelFa } = require('./hub-labels');
@@ -594,6 +598,7 @@ function createSeoApp(options = {}) {
     // Drop Sample Clinic / dead /doctor/{id} fixtures before counts, SEO, and render.
     sanitizeHubPageData(data);
     applyNahalTransplantHubOverrides(data, slug);
+    applyNahalDermatologyHubOverrides(data, slug);
 
     const activeCount = countActiveClinics(data);
 
@@ -742,6 +747,7 @@ function createSeoApp(options = {}) {
     mergeCatalogHubClinics(data, resolvedSlug);
     sanitizeHubPageData(data);
     applyNahalTransplantHubOverrides(data, resolvedSlug);
+    applyNahalDermatologyHubOverrides(data, resolvedSlug);
 
     const activeCount = countActiveClinics(data);
     let redirectTo = null;

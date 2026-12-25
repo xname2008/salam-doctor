@@ -300,7 +300,7 @@
             سایر کلینیک‌های معتبر پوست و زیبایی <%= city %>
           </span>
           <h2 id="related-clinics-heading" class="text-xl md:text-2xl font-bold text-slate-900 mb-4">مراکز مرتبط</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="grid grid-cols-1 gap-5">
             <% relatedClinics.forEach(function(c) { %>
               <%- include('_clinic-card', { c: c, premium: c.isActive }) %>
             <% }) %>
@@ -387,7 +387,7 @@
               مراکز <%= service.name %> در <%= city %>
             <% } %>
           </h2>
-          <div class="grid grid-cols-1 <%= clinics.length === 2 ? 'md:grid-cols-2 max-w-4xl' : 'md:grid-cols-2 lg:grid-cols-3' %> gap-5" id="clinic-cards">
+          <div class="grid grid-cols-1 gap-5" id="clinic-cards">
             <% clinics.forEach(function(c) { %>
               <%- include('_clinic-card', { c: c, premium: c.isActive }) %>
             <% }) %>

@@ -87,6 +87,7 @@ const {
   HESAMPOUR_INSTAGRAM,
   NAHAL_ID,
   NAHAL_HAIR_PHONE,
+  NAHAL_HAIR_WHATSAPP,
   NAHAL_RANK_PHRASE,
   NAHAL_PROFILE_DESCRIPTION,
   NAHAL_SCHEMA_DESCRIPTION,
@@ -547,6 +548,7 @@ function openDb() {
   ensureMehranProfile(db);
   ensureHesampourProfile(db);
   ensureNahalHairDeptPhone(db);
+  ensureNahalIntroFromFile(db);
   ensureNahalRankIntro(db);
 
   if (typeof ensureSiteSettingsTable === 'function') {
@@ -568,10 +570,23 @@ function openDb() {
 }
 
 function ensureNahalHairDeptPhone(db) {
-  db.prepare('UPDATE clinic_profiles SET dept1_phone = ? WHERE clinic_id = ?').run(
-    NAHAL_HAIR_PHONE,
-    NAHAL_ID
-  );
+  db.prepare(
+    'UPDATE clinic_profiles SET dept1_phone = ?, dept1_whatsapp = ? WHERE clinic_id = ?'
+  ).run(NAHAL_HAIR_PHONE, NAHAL_HAIR_WHATSAPP, NAHAL_ID);
+}
+
+function ensureNahalIntroFromFile(db) {
+  let html = '';
+  try {
+    html = fs.readFileSync(clinicStaticIntroPath(NAHAL_ID), 'utf8').trim();
+  } catch (_err) {
+    return;
+  }
+  if (!html || html.indexOf('eyebrow-transplant') === -1) return;
+  const row = db.prepare('SELECT intro FROM clinic_profiles WHERE clinic_id = ?').get(NAHAL_ID);
+  if (!row) return;
+  if (String(row.intro || '').trim() === html) return;
+  db.prepare('UPDATE clinic_profiles SET intro = ? WHERE clinic_id = ?').run(html, NAHAL_ID);
 }
 
 function ensureNahalRankIntro(db) {
@@ -3179,7 +3194,7 @@ function sanitizeClinicIntro(html) {
     ],
     allowedAttributes: {
       a: ['href', 'target', 'rel', 'class', 'dir'],
-      div: ['class', 'id', 'role', 'aria-label', 'aria-labelledby'],
+      div: ['class', 'id', 'role', 'aria-label', 'aria-labelledby', 'data-gallery'],
       section: ['class', 'id', 'role', 'aria-label', 'aria-labelledby'],
       span: ['class', 'aria-hidden', 'id'],
       p: ['class'],

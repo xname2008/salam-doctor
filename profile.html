@@ -416,6 +416,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       width:100%;
       max-width:none;
     }
+    #eyebrow-transplant{scroll-margin-top:96px}
+    .clinic-intro__gallery-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+      gap:12px;
+      margin-top:12px
+    }
+    .clinic-intro__gallery-grid img{
+      width:100%;
+      height:140px;
+      object-fit:cover;
+      border-radius:12px
+    }
 
     .clinic-route-buttons{
       display:grid;
@@ -452,6 +465,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       .contact-social-btn{min-width:100%}
     }
   </style>
+  <script>window.NAHAL_EYEBROW_PORTFOLIO = window.NAHAL_EYEBROW_PORTFOLIO || [];</script>
 </head>
 <body class="profile-layout">
 <!-- Google Tag Manager (noscript) -->
@@ -2014,7 +2028,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         }
 
         function currentDept() {
-          return readDeptFromClinic(clinic);
+          var dept = readDeptFromClinic(clinic);
+          if (Number(clinic && clinic.id) === 114) {
+            dept.dept1_phone = '09909916030';
+            dept.dept1_whatsapp = dept.dept1_whatsapp || 'https://wa.me/989909916030';
+          }
+          return dept;
         }
 
         function introLooksStructured(html) {
@@ -2027,6 +2046,45 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           specialSection.hidden = false;
           hydrateIntroDynamicBits(specialText, currentContact());
           injectConsultTilesIntoIntro(specialText, currentContact(), currentDept());
+          renderNahalEyebrowGallery(specialText);
+          scrollProfileHash();
+        }
+
+        function renderNahalEyebrowGallery(root) {
+          if (!root) return;
+          var slot = root.querySelector('[data-gallery="nahal-eyebrow-portfolio"]');
+          if (!slot) return;
+          var photos = Array.isArray(window.NAHAL_EYEBROW_PORTFOLIO)
+            ? window.NAHAL_EYEBROW_PORTFOLIO
+            : [];
+          var empty = slot.querySelector('.clinic-intro__gallery-empty');
+          var existing = slot.querySelector('.clinic-intro__gallery-grid');
+          if (existing) existing.remove();
+          if (!photos.length) {
+            if (empty) empty.hidden = false;
+            return;
+          }
+          if (empty) empty.hidden = true;
+          var grid = document.createElement('div');
+          grid.className = 'clinic-intro__gallery-grid';
+          photos.forEach(function (photo) {
+            var src = typeof photo === 'string' ? photo : photo && photo.src;
+            if (!src) return;
+            var img = document.createElement('img');
+            img.src = src;
+            img.alt = (photo && photo.alt) || 'نمونه‌کار کاشت ابرو کلینیک نهال';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            grid.appendChild(img);
+          });
+          slot.appendChild(grid);
+        }
+
+        function scrollProfileHash() {
+          var id = String(location.hash || '').replace(/^#/, '');
+          if (!id) return;
+          var target = document.getElementById(id);
+          if (target) target.scrollIntoView({ block: 'start' });
         }
 
         function hydrateIntroDynamicBits(root, contact) {

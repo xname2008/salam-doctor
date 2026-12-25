@@ -2,8 +2,8 @@
   var defaultImg = '/assets/images/defaults/clinic-default.webp';
   var heroSrc = c.heroImage || c.coverImage || c.image || defaultImg;
 %>
-<article class="<%= premium ? 'card-premium' : 'bg-white border border-slate-200' %> rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-shadow relative">
-  <div class="aspect-video w-full overflow-hidden rounded-t-xl bg-slate-100 relative">
+<article class="<%= premium ? 'card-premium' : 'bg-white border border-slate-200' %> rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-sm hover:shadow-md transition-shadow relative">
+  <div class="aspect-video w-full md:w-72 md:shrink-0 md:aspect-auto md:min-h-[180px] overflow-hidden bg-slate-100 relative">
     <img
       src="<%= heroSrc %>"
       alt="<%= c.name %>"
@@ -47,8 +47,8 @@
       <address class="not-italic text-xs md:text-sm text-slate-500 leading-relaxed"><%= c.address %></address>
     <% } %>
 
-    <% if (c.hubIntro && c.phone) { %>
-      <a href="tel:<%= String(c.phone).replace(/[^\d+]/g, '') %>" class="text-sm font-bold text-slate-800 hover:text-sky-700" dir="ltr"><%= c.phone %></a>
+    <% if ((c.hubIntro || c.showHubPhone) && c.phone) { %>
+      <a href="<%= c.phoneTel || ('tel:' + String(c.phone).replace(/[^\d+]/g, '')) %>" class="text-sm font-bold text-slate-800 hover:text-sky-700" dir="ltr"><%= c.phone %></a>
     <% } %>
     <% if (c.hubIntro) { %>
       <p class="text-xs md:text-sm leading-relaxed text-slate-600"><%= c.hubIntro %></p>
