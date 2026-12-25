@@ -1,0 +1,34 @@
+{
+  "id": 131,
+  "slug": "mehran-rezaei-hair-transplant",
+  "listingType": "free",
+  "isVerified": false,
+  "name": "مرکز کاشت مو مهران رضایی شیراز",
+  "subtitle": "مرکز کاشت مو مهران رضایی (دارای مدرک دکترای پرستاری از دانشگاه علوم پزشکی شیراز) در محدوده عفیف‌آباد شیراز، خدمات کاشت مو، کاشت ابرو، کاشت ریش و سبیل، طراحی خط رویش، مزوتراپی و پی‌آر‌پی (PRP) را ارائه می‌دهد.",
+  "city": "شیراز",
+  "address": "شیراز، عفیف‌آباد",
+  "streetAddress": "عفیف‌آباد",
+  "phone": "09169030826",
+  "whatsapp": "https://wa.me/989169030826",
+  "website": "https://mr-kasht.com",
+  "email": "info@mr-kasht.com",
+  "instagram": "https://instagram.com/kashte_moo_mehranrezaei",
+  "heroImage": "/assets/images/defaults/clinic-default.webp",
+  "services": [
+    "کاشت مو",
+    "کاشت ابرو",
+    "کاشت ریش و سبیل",
+    "طراحی خط رویش",
+    "مزوتراپی مو",
+    "پی‌آر‌پی (PRP)"
+  ],
+  "hubSlugs": [
+    "hair-transplant",
+    "eyebrow-transplant",
+    "mesotherapy"
+  ],
+  "rating": null,
+  "reviewCount": null,
+  "openingHours": null,
+  "openingHoursDisplay": "ساعات کاری: ۸:۰۰ تا ۱۹:۰۰ (پاسخگویی: ۱۴:۰۰ تا ۲۱:۰۰)"
+}

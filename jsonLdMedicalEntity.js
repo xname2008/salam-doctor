@@ -53,6 +53,7 @@ function clampRating(value, min = 1, max = 5) {
  * @param {string} [params.url]
  * @param {string} [params.image]
  * @param {string} [params.description]
+ * @param {string} [params.openingHours]
  * @param {number} [params.bestRating=5]
  * @param {number} [params.worstRating=1]
  * @returns {Record<string, unknown>|null}
@@ -110,6 +111,9 @@ function buildMedicalEntityJsonLd(params = {}) {
 
   const description = trimOrNull(params.description);
   if (description) schema.description = description;
+
+  const openingHours = trimOrNull(params.openingHours);
+  if (openingHours) schema.openingHours = openingHours;
 
   const ratingValue = toFiniteNumber(params.ratingValue);
   const reviewCount = toFiniteNumber(params.reviewCount);

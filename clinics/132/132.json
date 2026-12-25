@@ -1,0 +1,35 @@
+{
+  "id": 132,
+  "slug": "hesampour-hair-transplant",
+  "listingType": "free",
+  "isVerified": false,
+  "name": "مرکز کاشت مو حسام‌پور شیراز",
+  "subtitle": "مرکز کاشت مو حسام‌پور در محدوده عفیف‌آباد شیراز، خدمات کاشت موی آقایان و بانوان، کاشت ابرو، کاشت ریش، تزریق پی‌آر‌پی (PRP)، مزوتراپی و هیرفیلر را ارائه می‌دهد.",
+  "city": "شیراز",
+  "address": "شیراز، عفیف‌آباد",
+  "streetAddress": "عفیف‌آباد",
+  "phone": "09177389877",
+  "whatsapp": "https://wa.me/989177389877",
+  "website": "https://kashtemo-hesampour.com",
+  "email": "info@kashtemo-hesampour.com",
+  "instagram": "https://instagram.com/kashtemo_hesampour",
+  "heroImage": "/assets/images/defaults/clinic-default.webp",
+  "services": [
+    "کاشت مو",
+    "کاشت مو بانوان",
+    "کاشت ابرو",
+    "کاشت ریش",
+    "تزریق پی‌آر‌پی (PRP)",
+    "مزوتراپی",
+    "هیرفیلر"
+  ],
+  "hubSlugs": [
+    "hair-transplant",
+    "eyebrow-transplant",
+    "mesotherapy"
+  ],
+  "rating": null,
+  "reviewCount": null,
+  "openingHours": null,
+  "openingHoursDisplay": "ساعات پاسخگویی: ۸:۰۰ تا ۱۳:۰۰ و ۱۶:۰۰ تا ۱۸:۰۰"
+}
